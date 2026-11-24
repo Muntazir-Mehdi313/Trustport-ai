@@ -1,0 +1,225 @@
+{
+  "protocol": {
+    "source": "PhysioNet 2019 training_setA; B is external transfer evaluation",
+    "outcome": "Published shifted SepsisLabel at observation hour",
+    "shifted_label_note": "Labels turn positive ~6h BEFORE sepsis onset, then remain positive.",
+    "onset_restriction": "Retrospectively exclude rows at/after first-positive-hour+6; not a real-time filter.",
+    "primary_hour": 6,
+    "training_hours": [
+      6,
+      12,
+      18,
+      24,
+      36,
+      48
+    ],
+    "primary_evaluation": "Exactly one observation at fixed primary hour per patient",
+    "data_leakage": "Features from present/past only; no future values; no imputation fitted.",
+    "seed": 42,
+    "split_fractions": {
+      "train": 0.55,
+      "validation": 0.15,
+      "probability_calibration": 0.1,
+      "conformal_calibration": 0.1,
+      "source_test": 0.1
+    }
+  },
+  "input_files": {
+    "A": 20336,
+    "B": 20000
+  },
+  "cohorts": {
+    "A_all_hours": {
+      "rows": 90812,
+      "unique_patients": 19853,
+      "positive_rows": 947,
+      "positive_patients": 947,
+      "negative_rows": 89865,
+      "positives_by_hour": {
+        "6": 380,
+        "12": 191,
+        "18": 139,
+        "24": 106,
+        "36": 77,
+        "48": 54
+      }
+    },
+    "B_all_hours": {
+      "rows": 88319,
+      "unique_patients": 19941,
+      "positive_rows": 633,
+      "positive_patients": 633,
+      "negative_rows": 87686,
+      "positives_by_hour": {
+        "6": 326,
+        "12": 72,
+        "18": 79,
+        "24": 49,
+        "36": 54,
+        "48": 53
+      }
+    },
+    "A_primary": {
+      "rows": 19853,
+      "unique_patients": 19853,
+      "positive_rows": 380,
+      "positive_patients": 380,
+      "negative_rows": 19473,
+      "positives_by_hour": {
+        "6": 380
+      }
+    },
+    "B_primary": {
+      "rows": 19941,
+      "unique_patients": 19941,
+      "positive_rows": 326,
+      "positive_patients": 326,
+      "negative_rows": 19615,
+      "positives_by_hour": {
+        "6": 326
+      }
+    }
+  },
+  "splits": {
+    "train": {
+      "primary": {
+        "rows": 10919,
+        "unique_patients": 10919,
+        "positive_rows": 209,
+        "positive_patients": 209,
+        "negative_rows": 10710,
+        "positives_by_hour": {
+          "6": 209
+        }
+      },
+      "multi": {
+        "rows": 49906,
+        "unique_patients": 10919,
+        "positive_rows": 495,
+        "positive_patients": 495,
+        "negative_rows": 49411,
+        "positives_by_hour": {
+          "6": 209,
+          "12": 86,
+          "18": 72,
+          "24": 69,
+          "36": 38,
+          "48": 21
+        }
+      }
+    },
+    "validation": {
+      "primary": {
+        "rows": 2978,
+        "unique_patients": 2978,
+        "positive_rows": 57,
+        "positive_patients": 57,
+        "negative_rows": 2921,
+        "positives_by_hour": {
+          "6": 57
+        }
+      },
+      "multi": {
+        "rows": 13659,
+        "unique_patients": 2978,
+        "positive_rows": 150,
+        "positive_patients": 150,
+        "negative_rows": 13509,
+        "positives_by_hour": {
+          "6": 57,
+          "12": 34,
+          "18": 16,
+          "24": 19,
+          "36": 16,
+          "48": 8
+        }
+      }
+    },
+    "probability_calibration": {
+      "primary": {
+        "rows": 1986,
+        "unique_patients": 1986,
+        "positive_rows": 38,
+        "positive_patients": 38,
+        "negative_rows": 1948,
+        "positives_by_hour": {
+          "6": 38
+        }
+      },
+      "multi": {
+        "rows": 9053,
+        "unique_patients": 1986,
+        "positive_rows": 99,
+        "positive_patients": 99,
+        "negative_rows": 8954,
+        "positives_by_hour": {
+          "6": 38,
+          "12": 19,
+          "18": 17,
+          "24": 9,
+          "36": 9,
+          "48": 7
+        }
+      }
+    },
+    "conformal_calibration": {
+      "primary": {
+        "rows": 1985,
+        "unique_patients": 1985,
+        "positive_rows": 38,
+        "positive_patients": 38,
+        "negative_rows": 1947,
+        "positives_by_hour": {
+          "6": 38
+        }
+      },
+      "multi": {
+        "rows": 9033,
+        "unique_patients": 1985,
+        "positive_rows": 107,
+        "positive_patients": 107,
+        "negative_rows": 8926,
+        "positives_by_hour": {
+          "6": 38,
+          "12": 28,
+          "18": 19,
+          "24": 4,
+          "36": 9,
+          "48": 9
+        }
+      }
+    },
+    "source_test": {
+      "primary": {
+        "rows": 1985,
+        "unique_patients": 1985,
+        "positive_rows": 38,
+        "positive_patients": 38,
+        "negative_rows": 1947,
+        "positives_by_hour": {
+          "6": 38
+        }
+      },
+      "multi": {
+        "rows": 9161,
+        "unique_patients": 1985,
+        "positive_rows": 96,
+        "positive_patients": 96,
+        "negative_rows": 9065,
+        "positives_by_hour": {
+          "6": 38,
+          "12": 24,
+          "18": 15,
+          "24": 5,
+          "36": 5,
+          "48": 9
+        }
+      }
+    }
+  },
+  "warnings": [
+    "Fewer than 50 primary-hour positive cases in one or more validation/calibration/test sets. Subgroup and class-specific coverage will be highly uncertain; do not claim clinical reliability.",
+    "Multi-hour rows from the same patient are correlated. Split, bootstrap, and evaluate by patient; primary-hour evaluation files support one-patient-one-prediction analysis.",
+    "This is a retrospective pre-onset cohort; filtering by inferred onset uses outcome information. Real-time deployment needs a prospective eligibility strategy and external validation."
+  ]
+}

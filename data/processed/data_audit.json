@@ -1,0 +1,47 @@
+{
+  "description": "Fixed ICU hour first-warning research cohort, one record per patient",
+  "hour": 12,
+  "seed": 42,
+  "hospitals_and_splits": {
+    "A": {
+      "raw_patient_files": 20336,
+      "eligible_patients": 19610,
+      "early_warning_positive": 28,
+      "negative": 19582,
+      "excluded": 726
+    },
+    "B": {
+      "raw_patient_files": 20000,
+      "eligible_patients": 19334,
+      "early_warning_positive": 13,
+      "negative": 19321,
+      "excluded": 666
+    },
+    "train": {
+      "patients": 10785,
+      "positives": 15
+    },
+    "validation": {
+      "patients": 2942,
+      "positives": 4
+    },
+    "probability_calibration": {
+      "patients": 1961,
+      "positives": 3
+    },
+    "conformal_calibration": {
+      "patients": 1961,
+      "positives": 3
+    },
+    "source_test": {
+      "patients": 1961,
+      "positives": 3
+    }
+  },
+  "important": [
+    "Hospital B not included in model training",
+    "Patients already label-positive before landmark excluded",
+    "No median imputation or scaling has been fit yet",
+    "The original 2019 Challenge is an hourly-prediction task; this is a simpler fixed-landmark experiment"
+  ]
+}
