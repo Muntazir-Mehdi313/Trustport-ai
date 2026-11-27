@@ -1,0 +1,479 @@
+{
+  "passport_version": "1.0",
+  "title": "TRUSTPORT AI Safety Passport",
+  "generated_at": "2026-11-27T07:22:55.971244+00:00",
+  "research_only": "Research prototype. Not for diagnosis, treatment or any patient-care decision.",
+  "model": {
+    "id": "v3",
+    "version": "v3_gpu/final/selected_model_v3.json (xgb_d4_eta005_w10_leaf10)",
+    "state": "FROZEN",
+    "target_definition": "PhysioNet 2019 SepsisLabel (official label, shifted 6 h earlier) at the current ICU hour",
+    "validated_landmark_hour": 6,
+    "model_file_sha256": "b08fb9fb717710ebc8a237e7f3d0cc6a8fd16303f9e11a90781dd47a39af4f30",
+    "source_test": {
+      "auroc": 0.7157975833265753,
+      "auprc": 0.05502873695332385,
+      "brier": 0.018559025072308836,
+      "n": 1985,
+      "positives": 38
+    },
+    "feature_count": 237
+  },
+  "data": {
+    "source": "PhysioNet/Computing in Cardiology Challenge 2019 A and B",
+    "hospital_a_eligible": 19853,
+    "hospital_b_eligible": 19941,
+    "primary_hour": 6,
+    "note": "Public PhysioNet data; Hospital A and B are dataset sources, not partners. No Pakistan-specific validity is claimed."
+  },
+  "conclusions": [
+    "At Hospital B the prediction sets covered 65.6% of sepsis patients (214 of 326; 95% CI 60.2% to 70.8%) against 86.8% at Hospital A. Overall coverage (96.0%) hides this because most patients do not have sepsis.",
+    "Before any outcome was seen, features alone separated the hospitals (AUROC 0.998), mostly through what was measured rather than who was treated; 20 warnings were sealed in the ledger first.",
+    "Case mix does not explain the drop: reweighting Hospital A's sepsis patients to Hospital B's case mix moves their coverage by +4 points (-4 to +12). The lab-testing and residual parts are not estimable; the hospitals barely overlap in what they record.",
+    "On held-out Hospital B patients, recalibrating on a labelled Hospital B sample raised sepsis coverage by +25 points (+19 to +31), at the cost of 72% of sets saying both outcomes are possible. The weighted repair was not run: its overlap gate failed.",
+    "The lab-group (Mondrian) repair passes the held-out rule, but 76% of its sepsis patients sit in groups too small to calibrate, where sepsis is always included. In the calibrated group it is worse than the current method (70% against 78%)."
+  ],
+  "stages": [
+    {
+      "stage": "Frozen predictor",
+      "state": "PASSED",
+      "n": 1985,
+      "max_abs_difference": 2.9682922342288975e-08,
+      "reproduced": true
+    },
+    {
+      "stage": "Uncertainty sets (Hospital A)",
+      "state": "MEASURED",
+      "alpha": 0.1,
+      "calibration_n": 1985,
+      "coverage": {
+        "coverage": 0.8811083123425693,
+        "covered": 1749,
+        "n": 1985,
+        "ci95": [
+          0.866052531236223,
+          0.8950277136656151
+        ]
+      },
+      "sepsis_coverage": {
+        "coverage": 0.868421052631579,
+        "covered": 33,
+        "n": 38,
+        "ci95": [
+          0.7191361541162467,
+          0.9558625599420856
+        ]
+      },
+      "avg_set_size": 1.4680100755667507
+    },
+    {
+      "stage": "Hospital fingerprint (outcomes hidden)",
+      "state": "MEASURED",
+      "domain_auroc": 0.997723763692313,
+      "ess": 17.22019385146016,
+      "by_group": {
+        "case_mix": {
+          "domain_auroc": 0.942400534978691,
+          "ess": 336.1414438859981
+        },
+        "observation_pattern": {
+          "domain_auroc": 0.9960824103649848,
+          "ess": 5.5562849470075335
+        }
+      },
+      "warnings": 20,
+      "ledger": [
+        {
+          "entry_id": 1,
+          "recorded_at": "2026-11-25T18:38:09.110021+00:00",
+          "content_sha256": "64accb71c3bf09ce1413f7363dfd9910d6caa405f639b06f5a04d20f62d6a90f"
+        },
+        {
+          "entry_id": 2,
+          "recorded_at": "2026-11-25T18:43:25.059592+00:00",
+          "content_sha256": "2ed12dad5f2df0430af43e5d8ef393271e6adf53e565d0b4b8cd89fbf5a29dd8"
+        }
+      ]
+    },
+    {
+      "stage": "Outcome reveal and Hospital B coverage",
+      "state": "MEASURED",
+      "reveals": [
+        {
+          "reveal_id": 1,
+          "revealed_at": "2026-11-27T06:32:20.296859+00:00",
+          "requested_by": "TRUSTPORT team"
+        }
+      ],
+      "follows_ledger_entry": {
+        "entry_id": 2,
+        "recorded_at": "2026-11-25T18:43:25.059592+00:00",
+        "content_sha256": "2ed12dad5f2df0430af43e5d8ef393271e6adf53e565d0b4b8cd89fbf5a29dd8",
+        "warnings": 20
+      },
+      "b_coverage": {
+        "coverage": 0.9597312070608295,
+        "covered": 19138,
+        "n": 19941,
+        "ci95": [
+          0.9569097236129392,
+          0.9624176270494768
+        ]
+      },
+      "b_sepsis_coverage": {
+        "coverage": 0.656441717791411,
+        "covered": 214,
+        "n": 326,
+        "ci95": [
+          0.6021139641388544,
+          0.7078966905795271
+        ]
+      },
+      "a_sepsis_coverage": {
+        "coverage": 0.868421052631579,
+        "covered": 33,
+        "n": 38,
+        "ci95": [
+          0.7191361541162467,
+          0.9558625599420856
+        ]
+      },
+      "b_auroc": 0.6332473739109765,
+      "a_auroc": 0.7157975833265753
+    },
+    {
+      "stage": "Coverage autopsy",
+      "state": "MEASURED",
+      "sepsis": {
+        "change": -0.21197933484016795,
+        "change_ci95": [
+          -0.31413054870518164,
+          -0.0914462497770047
+        ],
+        "estimable": {
+          "case_mix": false,
+          "pattern": false,
+          "residual": false,
+          "case_mix_alone": true
+        },
+        "case_mix_alone": 0.04067749490456585,
+        "case_mix_alone_ci95": [
+          -0.035691230366531455,
+          0.1181535502827625
+        ],
+        "gate_failures": {
+          "pattern": [
+            "effective sample 2 is 6.5% of 38 (needs 10%)",
+            "effective sample 2.5 under 20",
+            "78% of Hospital B lies outside Hospital A's range (allowed 10%)"
+          ],
+          "both": [
+            "effective sample 3 is 7.4% of 38 (needs 10%)",
+            "effective sample 2.8 under 20",
+            "80% of Hospital B lies outside Hospital A's range (allowed 10%)"
+          ]
+        }
+      },
+      "post_hoc": [
+        "The \"case mix alone\" line was added after the first run showed the full decomposition was not estimable. It is the first step of the pre-registered case-mix-first order and uses the same gates."
+      ]
+    },
+    {
+      "stage": "Digital twin (synthetic)",
+      "state": "SYNTHETIC",
+      "presets": [
+        {
+          "preset": "Reset: identical hospitals",
+          "true_change": 0.0,
+          "truth": {
+            "case_mix": 0.0,
+            "pattern": 0.0,
+            "residual": 0.0
+          },
+          "estimate": {
+            "case_mix": -0.00609297965235106,
+            "pattern": -0.001983850715607416,
+            "residual": -0.022569268633945816
+          },
+          "gates_refused": false,
+          "max_abs_error": 0.022569268633945816
+        },
+        {
+          "preset": "Reduced lactate testing",
+          "true_change": -0.04356335980315407,
+          "truth": {
+            "case_mix": 0.0,
+            "pattern": -0.04356335980315407,
+            "residual": 0.0
+          },
+          "estimate": {
+            "case_mix": -0.006833427812073745,
+            "pattern": -0.03529704913537057,
+            "residual": -0.03861014001287211
+          },
+          "gates_refused": false,
+          "max_abs_error": 0.03861014001287211
+        },
+        {
+          "preset": "Higher severity mix",
+          "true_change": 0.06464314527085346,
+          "truth": {
+            "case_mix": 0.06464314527085346,
+            "pattern": 0.0,
+            "residual": 0.0
+          },
+          "estimate": {
+            "case_mix": 0.055869395008545986,
+            "pattern": -0.0013004561173365903,
+            "residual": -0.0009323593164021204
+          },
+          "gates_refused": false,
+          "max_abs_error": 0.008773750262307478
+        },
+        {
+          "preset": "Combined shift",
+          "true_change": 0.04725562432203312,
+          "truth": {
+            "case_mix": 0.07722776529079517,
+            "pattern": -0.02997214096876205,
+            "residual": 0.0
+          },
+          "estimate": {
+            "case_mix": 0.06757060389523523,
+            "pattern": -0.006121124716596038,
+            "residual": -0.02508219264214817
+          },
+          "gates_refused": false,
+          "max_abs_error": 0.02508219264214817
+        },
+        {
+          "preset": "Hidden cause",
+          "true_change": -0.03479376195942985,
+          "truth": {
+            "case_mix": 0.0,
+            "pattern": 0.0,
+            "residual": -0.03479376195942985
+          },
+          "estimate": {
+            "case_mix": -0.00609297965235106,
+            "pattern": -0.001983850715607416,
+            "residual": -0.047509142345086075
+          },
+          "gates_refused": false,
+          "max_abs_error": 0.012715380385656228
+        },
+        {
+          "preset": "Little overlap",
+          "true_change": 0.08098215789040308,
+          "truth": {
+            "case_mix": 0.11108878245355758,
+            "pattern": -0.030106624563154494,
+            "residual": 0.0
+          },
+          "estimate": null,
+          "gates_refused": true,
+          "max_abs_error": null
+        }
+      ]
+    },
+    {
+      "stage": "Repair comparison (held-out Hospital B half)",
+      "state": "MEASURED",
+      "split": {
+        "seed": 20261127,
+        "adaptation_n": 9970,
+        "evaluation_n": 9971,
+        "adaptation_sepsis": 170,
+        "evaluation_sepsis": 156
+      },
+      "methods": {
+        "standard": {
+          "label": "Standard split conformal, Hospital A",
+          "run": true,
+          "sepsis_coverage": {
+            "coverage": 0.0,
+            "covered": 0,
+            "n": 156,
+            "ci95": [
+              0.0,
+              0.023369271591380202
+            ]
+          },
+          "coverage": {
+            "coverage": 0.9592819175609267,
+            "covered": 9565,
+            "n": 9971,
+            "ci95": [
+              0.9552160971160885,
+              0.9630766028418912
+            ]
+          },
+          "avg_set_size": 0.9734229264868117,
+          "both_rate": 0.0,
+          "empty_rate": 0.026577073513188245,
+          "vs_current": {
+            "gain": -0.6474358974358975,
+            "ci95": [
+              -0.7243589743589743,
+              -0.5705128205128205
+            ],
+            "improves": false
+          }
+        },
+        "class_conditional": {
+          "label": "Class-conditional, Hospital A (current)",
+          "run": true,
+          "sepsis_coverage": {
+            "coverage": 0.6474358974358975,
+            "covered": 101,
+            "n": 156,
+            "ci95": [
+              0.5670068430016172,
+              0.7221457084999913
+            ]
+          },
+          "coverage": {
+            "coverage": 0.9611874435864005,
+            "covered": 9584,
+            "n": 9971,
+            "ci95": [
+              0.9572090521651085,
+              0.9648934698556175
+            ]
+          },
+          "avg_set_size": 1.4064787884866112,
+          "both_rate": 0.4064787884866112,
+          "empty_rate": 0.0,
+          "vs_current": null
+        },
+        "mondrian_labs": {
+          "label": "Class-conditional within lab-testing groups, Hospital A",
+          "run": true,
+          "sepsis_coverage": {
+            "coverage": 0.9294871794871795,
+            "covered": 145,
+            "n": 156,
+            "ci95": [
+              0.8773368684935476,
+              0.9642767589272755
+            ]
+          },
+          "coverage": {
+            "coverage": 0.970614782870324,
+            "covered": 9678,
+            "n": 9971,
+            "ci95": [
+              0.9671092038809724,
+              0.9738417518522425
+            ]
+          },
+          "avg_set_size": 1.6797713368769431,
+          "both_rate": 0.6797713368769431,
+          "empty_rate": 0.0,
+          "vs_current": {
+            "gain": 0.28205128205128205,
+            "ci95": [
+              0.21137820512820513,
+              0.358974358974359
+            ],
+            "improves": true
+          },
+          "fallback": {
+            "groups": [
+              "5 to 9 lab types",
+              "10 or more"
+            ],
+            "eval_sepsis_share_in_fallback": 0.7628205128205128,
+            "calibrated_groups_sepsis_n": 37,
+            "calibrated_groups_coverage": {
+              "mondrian": 0.7027027027027027,
+              "class_conditional": 0.7837837837837838
+            }
+          }
+        },
+        "weighted": {
+          "label": "Weighted toward Hospital B (covariate shift)",
+          "run": false,
+          "not_run_because": {
+            "ess": 6.111094205011896,
+            "ess_fraction": 0.003078636879099192,
+            "n": 1985,
+            "ess_sepsis": 2.3840378899969465,
+            "b_outside_support": 0.8054162487462387
+          }
+        },
+        "local_recalibration": {
+          "label": "Recalibrated on labelled Hospital B adaptation half",
+          "run": true,
+          "sepsis_coverage": {
+            "coverage": 0.8974358974358975,
+            "covered": 140,
+            "n": 156,
+            "ci95": [
+              0.8387887939469904,
+              0.9402299867744026
+            ]
+          },
+          "coverage": {
+            "coverage": 0.909036204994484,
+            "covered": 9064,
+            "n": 9971,
+            "ci95": [
+              0.9032216926528419,
+              0.9146105020149919
+            ]
+          },
+          "avg_set_size": 1.7151740046133788,
+          "both_rate": 0.7151740046133788,
+          "empty_rate": 0.0,
+          "vs_current": {
+            "gain": 0.25,
+            "ci95": [
+              0.1858974358974359,
+              0.3141025641025641
+            ],
+            "improves": true
+          }
+        }
+      }
+    }
+  ],
+  "not_run": [],
+  "limitations": [
+    "One fixed landmark (ICU hour 6) and one model (V3); V5 predicts a different target and was not evaluated",
+    "Hospital A has 38 sepsis patients in each held-out split, so A-side sepsis figures are coarse",
+    "Hospital A source test was examined in earlier model versions; it is not a fresh test",
+    "Lab observation is a proxy for testing patterns, not evidence of why a test was ordered",
+    "The autopsy is attribution under assumptions (covariate shift, correct density ratios), not causal proof",
+    "The digital twin is synthetic and simpler than any real hospital"
+  ],
+  "unresolved_risks": [
+    "Why sepsis coverage falls at Hospital B is not established: the lab-testing and residual parts are not estimable",
+    "Restored coverage comes with mostly uninformative sets ({Both} for most patients)",
+    "Local recalibration needs labelled patients from each new hospital before use",
+    "Coverage is marginal over patients; it is not a guarantee for any individual",
+    "No prospective or local (non-US) validation exists"
+  ],
+  "provenance": {
+    "files": {
+      "conformal_v3.json": "01b16e2f81fc25d030d80ecc4ba8020fca1dba9a5fca286c818720e44efe5bff",
+      "fingerprint_v3.json": "ad1d1b05d276274d2d91643a14447fa21c7ad0af71e55d04ef2561b77961bbf5",
+      "warning_ledger.json": "2c6efe3116e0b79353008c4b9be5a6578c55a4c1e6a9c4d1828222cd9873435b",
+      "reveal_log.json": "1d393f35ec07899c7acd62965db8c708806c9c7bbf05ca84dfd4e4c5799ee223",
+      "evaluation_b_v3.json": "edd9561fb991b1636afcf9953b3279dbe7032dbd6c9c5712316235d1d48d7786",
+      "autopsy_v3.json": "869c00a2046745349d82f14fa048abd66d5f119b38684a3c1243a33a5cae38d0",
+      "repairs_v3.json": "450a022c518a68dc38be0bfdfb952a6bdaa5053207d287898ecf3586916a713d"
+    },
+    "xgboost_model": "data/model_runs/v3_gpu/final/selected_model_v3.json",
+    "code": [
+      "v3_adapter.py",
+      "conformal_v3.py",
+      "fingerprint_v3.py",
+      "evaluation_v3.py",
+      "autopsy_v3.py",
+      "twin_v3.py",
+      "repair_v3.py",
+      "passport_v3.py"
+    ]
+  }
+}

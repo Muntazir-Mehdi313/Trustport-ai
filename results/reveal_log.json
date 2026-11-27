@@ -1,0 +1,21 @@
+[
+  {
+    "reveal_id": 1,
+    "revealed_at": "2026-11-27T06:32:20.296859+00:00",
+    "requested_by": "TRUSTPORT team",
+    "confirmation": "reveal hospital b outcomes",
+    "follows_ledger_entry": {
+      "entry_id": 2,
+      "recorded_at": "2026-11-25T18:43:25.059592+00:00",
+      "content_sha256": "2ed12dad5f2df0430af43e5d8ef393271e6adf53e565d0b4b8cd89fbf5a29dd8",
+      "warnings": 20
+    },
+    "label_source": {
+      "file": "B_primary_LABELS_EVALUATION_ONLY.csv",
+      "sha256_16": "eb54e90d7a22c6f7"
+    },
+    "conformal_sha256_16": "01b16e2f81fc25d0",
+    "results_sha256": "edd9561fb991b1636afcf9953b3279dbe7032dbd6c9c5712316235d1d48d7786",
+    "b_coverage_class_conditional": 0.9597312070608295
+  }
+]

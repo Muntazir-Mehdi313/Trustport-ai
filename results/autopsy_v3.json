@@ -1,0 +1,227 @@
+{
+  "state": "MEASURED",
+  "model_version": "v3_gpu/final/selected_model_v3.json (xgb_d4_eta005_w10_leaf10)",
+  "method": "TRUSTPORT AI: coverage autopsy (research only). Attribution under assumptions, not causal proof.\n\nQuestion: how much of the coverage change from Hospital A to Hospital B is associated with\n  (1) case mix (who the patients are), (2) lab-observation pattern (what was measured), and\n  (3) a residual nothing measured here explains?\n\nMethod (importance reweighting of Hospital A's held-out source-test patients, frozen sets):\n  Cov_A            measured coverage at A\n  Cov_A[c]         A reweighted to B's case mix          w_c = p_B(case mix)/p_A(case mix)\n  Cov_A[m]         A reweighted to B's observation pattern\n  Cov_A[c+m]       A reweighted on both\n  Cov_B            measured coverage at B\n  Order \"case mix first\":  case mix = Cov_A[c] - Cov_A,   pattern = Cov_A[c+m] - Cov_A[c]\n  Order \"pattern first\":   pattern  = Cov_A[m] - Cov_A,   case mix = Cov_A[c+m] - Cov_A[m]\n  Residual = Cov_B - Cov_A[c+m] (same in both orders); reported components = average of the orders.\n  Density ratios come from cross-fitted logistic domain classifiers (balanced classes).\n  Intervals: patient bootstrap (A and B resampled separately; weight models refit in each draw).",
+  "gates": {
+    "min_ess_fraction": 0.1,
+    "min_ess": 50,
+    "min_ess_sepsis": 20,
+    "max_b_outside_support": 0.1,
+    "support_propensity": 0.95
+  },
+  "n_boot": 200,
+  "reference": {
+    "a": "Hospital A source test, ICU hour 6 (held out, labelled)",
+    "b": "Hospital B, ICU hour 6"
+  },
+  "sets": "class-conditional, frozen Hospital A thresholds",
+  "feature_groups": {
+    "case_mix": [
+      "Age_current",
+      "Gender_current",
+      "HospAdmTime_current",
+      "HR_last",
+      "O2Sat_last",
+      "Temp_last",
+      "SBP_last",
+      "MAP_last",
+      "Resp_last"
+    ],
+    "pattern": "84 observation features"
+  },
+  "follows_reveal": {
+    "reveal_id": 1,
+    "revealed_at": "2026-11-27T06:32:20.296859+00:00",
+    "requested_by": "TRUSTPORT team"
+  },
+  "metrics": {
+    "overall": {
+      "cov_a": 0.8811083123425693,
+      "cov_b": 0.9597312070608295,
+      "change": 0.07862289471826023,
+      "reweighted": {
+        "case_mix": {
+          "cov": 0.6759983513005748,
+          "ess": 15.758160234069045,
+          "n": 1985,
+          "ess_fraction": 0.007938619765274078,
+          "b_outside_support": 0.0010531066646607492
+        },
+        "pattern": {
+          "cov": 0.9958924120247982,
+          "ess": 5.854274850990169,
+          "n": 1985,
+          "ess_fraction": 0.0029492568518842163,
+          "b_outside_support": 0.7787473045484178
+        },
+        "both": {
+          "cov": 0.9905990304506685,
+          "ess": 5.9699423677310675,
+          "n": 1985,
+          "ess_fraction": 0.0030075276411743413,
+          "b_outside_support": 0.7985557394313224
+        }
+      },
+      "orders": {
+        "case_mix_first": {
+          "case_mix": -0.20510996104199442,
+          "pattern": 0.3146006791500937
+        },
+        "pattern_first": {
+          "pattern": 0.11478409968222891,
+          "case_mix": -0.005293381574129619
+        }
+      },
+      "average": {
+        "case_mix": -0.10520167130806202,
+        "pattern": 0.2146923894161613,
+        "residual": -0.030867823389839066
+      },
+      "case_mix_alone": -0.20510996104199442,
+      "estimable": {
+        "case_mix": false,
+        "pattern": false,
+        "residual": false,
+        "case_mix_alone": false
+      },
+      "gate_failures": {
+        "case_mix": [
+          "effective sample 16 is 0.8% of 1985 (needs 10%)",
+          "effective sample 15.8 under 50"
+        ],
+        "pattern": [
+          "effective sample 6 is 0.3% of 1985 (needs 10%)",
+          "effective sample 5.9 under 50",
+          "78% of Hospital B lies outside Hospital A's range (allowed 10%)"
+        ],
+        "both": [
+          "effective sample 6 is 0.3% of 1985 (needs 10%)",
+          "effective sample 6.0 under 50",
+          "80% of Hospital B lies outside Hospital A's range (allowed 10%)"
+        ]
+      },
+      "ci95": {
+        "change": [
+          0.06521286788469316,
+          0.09360350376178997
+        ],
+        "case_mix": [
+          -0.16205650813379197,
+          0.016302254732382067
+        ],
+        "pattern": [
+          0.08436011569213137,
+          0.28396784244963486
+        ],
+        "residual": [
+          -0.03712988269183729,
+          -0.014729509544426802
+        ],
+        "case_mix_alone": [
+          -0.32415508964512985,
+          0.03138313070238959
+        ]
+      },
+      "bootstrap_draws": 200,
+      "a_n": 1985,
+      "b_n": 19941
+    },
+    "sepsis": {
+      "cov_a": 0.868421052631579,
+      "cov_b": 0.656441717791411,
+      "change": -0.21197933484016795,
+      "reweighted": {
+        "case_mix": {
+          "cov": 0.9090985475361448,
+          "ess": 26.08129942259661,
+          "n": 38,
+          "ess_fraction": 0.686349984805174,
+          "b_outside_support": 0.0010531066646607492
+        },
+        "pattern": {
+          "cov": 0.9989787896956294,
+          "ess": 2.4550601825028364,
+          "n": 38,
+          "ess_fraction": 0.06460684690796938,
+          "b_outside_support": 0.7787473045484178
+        },
+        "both": {
+          "cov": 0.9989182636426358,
+          "ess": 2.822385648899884,
+          "n": 38,
+          "ess_fraction": 0.07427330654999695,
+          "b_outside_support": 0.7985557394313224
+        }
+      },
+      "orders": {
+        "case_mix_first": {
+          "case_mix": 0.04067749490456585,
+          "pattern": 0.08981971610649098
+        },
+        "pattern_first": {
+          "pattern": 0.13055773706405038,
+          "case_mix": -6.0526052993559176e-05
+        }
+      },
+      "average": {
+        "case_mix": 0.020308484425786144,
+        "pattern": 0.11018872658527068,
+        "residual": -0.3424765458512248
+      },
+      "case_mix_alone": 0.04067749490456585,
+      "estimable": {
+        "case_mix": false,
+        "pattern": false,
+        "residual": false,
+        "case_mix_alone": true
+      },
+      "gate_failures": {
+        "pattern": [
+          "effective sample 2 is 6.5% of 38 (needs 10%)",
+          "effective sample 2.5 under 20",
+          "78% of Hospital B lies outside Hospital A's range (allowed 10%)"
+        ],
+        "both": [
+          "effective sample 3 is 7.4% of 38 (needs 10%)",
+          "effective sample 2.8 under 20",
+          "80% of Hospital B lies outside Hospital A's range (allowed 10%)"
+        ]
+      },
+      "ci95": {
+        "change": [
+          -0.31413054870518164,
+          -0.0914462497770047
+        ],
+        "case_mix": [
+          -0.019566392518809473,
+          0.06992724928467055
+        ],
+        "pattern": [
+          -0.045348233772620976,
+          0.21114438518494655
+        ],
+        "residual": [
+          -0.3808995682564294,
+          -0.17261683588140908
+        ],
+        "case_mix_alone": [
+          -0.035691230366531455,
+          0.1181535502827625
+        ]
+      },
+      "bootstrap_draws": 200,
+      "a_n": 38,
+      "b_n": 326
+    }
+  },
+  "warnings": [
+    "Attribution under assumptions (covariate shift, correct density ratios), not causal proof",
+    "Lab observation is a proxy for testing patterns, not clinician intent",
+    "Hospital A has only 38 sepsis patients in its held-out test set",
+    "Sensitivity: case-mix weights here (logistic, A source test) keep far fewer effective patients than the blind fingerprint (gradient boosting, A calibration cohort); the weight model matters. Not tuned after the fact."
+  ],
+  "post_hoc": [
+    "The \"case mix alone\" line was added after the first run showed the full decomposition was not estimable. It is the first step of the pre-registered case-mix-first order and uses the same gates."
+  ],
+  "created_at": "2026-11-27T07:03:00.779555+00:00"
+}

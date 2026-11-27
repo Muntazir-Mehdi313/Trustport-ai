@@ -1,0 +1,392 @@
+[
+  {
+    "entry_id": 1,
+    "recorded_at": "2026-11-25T18:38:09.110021+00:00",
+    "content_sha256": "64accb71c3bf09ce1413f7363dfd9910d6caa405f639b06f5a04d20f62d6a90f",
+    "stage": "blind",
+    "model_version": "v3_gpu/final/selected_model_v3.json (xgb_d4_eta005_w10_leaf10)",
+    "feature_set_sha256_16": "8c00619d3cbc86f3",
+    "inputs": {
+      "a": {
+        "file": "A_conformal_calibration_primary.csv",
+        "sha256_16": "fc86d1dd1139206c",
+        "n": 1985,
+        "columns_read": "all except label columns"
+      },
+      "b": {
+        "file": "B_primary_BLINDED.csv",
+        "sha256_16": "7b580322fdc5e014",
+        "n": 19941
+      }
+    },
+    "labels_read": false,
+    "rules": {
+      "domain_auc_caution": 0.7,
+      "domain_auc_warning": 0.8,
+      "ess_fraction_warning": 0.25,
+      "observation_rate_diff": 0.15,
+      "smd_flag": 0.2,
+      "set_state_shift": 0.1,
+      "subgroup_share_ratio": 1.5,
+      "subgroup_min_b": 50,
+      "subgroup_low_overlap_propensity": 0.8
+    },
+    "warnings": [
+      {
+        "id": "domain_separable",
+        "severity": "warning",
+        "subject": "Hospital mix",
+        "observed": 0.997723763692313,
+        "threshold": 0.8,
+        "message": "Features alone tell Hospital A from B with AUROC 1.00. The prediction sets assume B patients resemble A."
+      },
+      {
+        "id": "weak_overlap",
+        "severity": "warning",
+        "subject": "Reweighting",
+        "observed": 0.008675160630458518,
+        "threshold": 0.25,
+        "message": "Reweighting A to look like B keeps an effective 17 of 1985 patients. Weighted corrections would rest on few people."
+      },
+      {
+        "id": "obs_HCO3",
+        "severity": "caution",
+        "subject": "HCO3",
+        "observed": -0.5076447560606054,
+        "threshold": 0.15,
+        "message": "HCO3 measured by hour 6 in 52% of A and 1% of B patients."
+      },
+      {
+        "id": "obs_Chloride",
+        "severity": "caution",
+        "subject": "Chloride",
+        "observed": -0.46296064574373497,
+        "threshold": 0.15,
+        "message": "Chloride measured by hour 6 in 52% of A and 5% of B patients."
+      },
+      {
+        "id": "obs_BaseExcess",
+        "severity": "caution",
+        "subject": "BaseExcess",
+        "observed": -0.45637345534566265,
+        "threshold": 0.15,
+        "message": "BaseExcess measured by hour 6 in 47% of A and 1% of B patients."
+      },
+      {
+        "id": "obs_DBP",
+        "severity": "caution",
+        "subject": "DBP",
+        "observed": 0.44124401240586686,
+        "threshold": 0.15,
+        "message": "DBP measured by hour 6 in 55% of A and 99% of B patients."
+      },
+      {
+        "id": "obs_FiO2",
+        "severity": "caution",
+        "subject": "FiO2",
+        "observed": -0.30561165513832556,
+        "threshold": 0.15,
+        "message": "FiO2 measured by hour 6 in 50% of A and 19% of B patients."
+      },
+      {
+        "id": "obs_pH",
+        "severity": "caution",
+        "subject": "pH",
+        "observed": -0.2837669866660806,
+        "threshold": 0.15,
+        "message": "pH measured by hour 6 in 48% of A and 20% of B patients."
+      },
+      {
+        "id": "obs_PTT",
+        "severity": "caution",
+        "subject": "PTT",
+        "observed": -0.2728271322315188,
+        "threshold": 0.15,
+        "message": "PTT measured by hour 6 in 40% of A and 13% of B patients."
+      },
+      {
+        "id": "obs_PaCO2",
+        "severity": "caution",
+        "subject": "PaCO2",
+        "observed": -0.2579739955791499,
+        "threshold": 0.15,
+        "message": "PaCO2 measured by hour 6 in 45% of A and 20% of B patients."
+      },
+      {
+        "id": "obs_Hct",
+        "severity": "caution",
+        "subject": "Hct",
+        "observed": -0.20839016660862392,
+        "threshold": 0.15,
+        "message": "Hct measured by hour 6 in 60% of A and 39% of B patients."
+      },
+      {
+        "id": "obs_TroponinI",
+        "severity": "caution",
+        "subject": "TroponinI",
+        "observed": 0.20360479030267753,
+        "threshold": 0.15,
+        "message": "TroponinI measured by hour 6 in 1% of A and 21% of B patients."
+      },
+      {
+        "id": "obs_Calcium",
+        "severity": "caution",
+        "subject": "Calcium",
+        "observed": 0.15993230407535985,
+        "threshold": 0.15,
+        "message": "Calcium measured by hour 6 in 32% of A and 48% of B patients."
+      },
+      {
+        "id": "casemix_hours_available",
+        "severity": "caution",
+        "subject": "Hours of record by hour 6",
+        "observed": 0.6391064052456317,
+        "threshold": 0.2,
+        "message": "Hours of record by hour 6 differs between hospitals (standardized difference +0.64)."
+      },
+      {
+        "id": "casemix_labs_observed_ever",
+        "severity": "caution",
+        "subject": "Lab types measured by hour 6",
+        "observed": -0.4239303004034149,
+        "threshold": 0.2,
+        "message": "Lab types measured by hour 6 differs between hospitals (standardized difference -0.42)."
+      },
+      {
+        "id": "casemix_labs_observed_now",
+        "severity": "caution",
+        "subject": "Lab types measured at hour 6",
+        "observed": -0.26577250777048045,
+        "threshold": 0.2,
+        "message": "Lab types measured at hour 6 differs between hospitals (standardized difference -0.27)."
+      },
+      {
+        "id": "casemix_MAP_last",
+        "severity": "caution",
+        "subject": "Mean arterial pressure (last)",
+        "observed": 0.5245540498242005,
+        "threshold": 0.2,
+        "message": "Mean arterial pressure (last) differs between hospitals (standardized difference +0.52)."
+      },
+      {
+        "id": "casemix_SBP_last",
+        "severity": "caution",
+        "subject": "Systolic BP (last)",
+        "observed": 0.3225512947318959,
+        "threshold": 0.2,
+        "message": "Systolic BP (last) differs between hospitals (standardized difference +0.32)."
+      },
+      {
+        "id": "casemix_unit_recorded",
+        "severity": "caution",
+        "subject": "ICU unit recorded",
+        "observed": 0.33573230367316925,
+        "threshold": 0.2,
+        "message": "ICU unit recorded differs between hospitals (standardized difference +0.34)."
+      },
+      {
+        "id": "sets_class_conditional_{No Sepsis}",
+        "severity": "warning",
+        "subject": "Prediction sets (class-conditional)",
+        "observed": 0.1323401768213711,
+        "threshold": 0.1,
+        "message": "{No Sepsis} sets: 42% of A, 55% of B. Set behaviour shifts before any outcome is known."
+      }
+    ]
+  },
+  {
+    "entry_id": 2,
+    "recorded_at": "2026-11-25T18:43:25.059592+00:00",
+    "content_sha256": "2ed12dad5f2df0430af43e5d8ef393271e6adf53e565d0b4b8cd89fbf5a29dd8",
+    "stage": "blind",
+    "model_version": "v3_gpu/final/selected_model_v3.json (xgb_d4_eta005_w10_leaf10)",
+    "feature_set_sha256_16": "8c00619d3cbc86f3",
+    "inputs": {
+      "a": {
+        "file": "A_conformal_calibration_primary.csv",
+        "sha256_16": "fc86d1dd1139206c",
+        "n": 1985,
+        "columns_read": "all except label columns"
+      },
+      "b": {
+        "file": "B_primary_BLINDED.csv",
+        "sha256_16": "7b580322fdc5e014",
+        "n": 19941
+      }
+    },
+    "labels_read": false,
+    "rules": {
+      "domain_auc_caution": 0.7,
+      "domain_auc_warning": 0.8,
+      "ess_fraction_warning": 0.25,
+      "observation_rate_diff": 0.15,
+      "smd_flag": 0.2,
+      "set_state_shift": 0.1,
+      "subgroup_share_ratio": 1.5,
+      "subgroup_min_b": 50,
+      "subgroup_low_overlap_propensity": 0.8
+    },
+    "warnings": [
+      {
+        "id": "domain_separable",
+        "severity": "warning",
+        "subject": "Hospital mix",
+        "observed": 0.997723763692313,
+        "threshold": 0.8,
+        "message": "Features alone tell Hospital A from B with AUROC 0.998. The prediction sets assume B patients resemble A."
+      },
+      {
+        "id": "weak_overlap",
+        "severity": "warning",
+        "subject": "Reweighting",
+        "observed": 0.008675160630458518,
+        "threshold": 0.25,
+        "message": "Reweighting A to look like B keeps an effective 17 of 1,985 patients. Weighted corrections would rest on few people."
+      },
+      {
+        "id": "obs_HCO3",
+        "severity": "caution",
+        "subject": "HCO3",
+        "observed": -0.5076447560606054,
+        "threshold": 0.15,
+        "message": "HCO3 measured by hour 6 in 52% of A and 1% of B patients."
+      },
+      {
+        "id": "obs_Chloride",
+        "severity": "caution",
+        "subject": "Chloride",
+        "observed": -0.46296064574373497,
+        "threshold": 0.15,
+        "message": "Chloride measured by hour 6 in 52% of A and 5% of B patients."
+      },
+      {
+        "id": "obs_BaseExcess",
+        "severity": "caution",
+        "subject": "BaseExcess",
+        "observed": -0.45637345534566265,
+        "threshold": 0.15,
+        "message": "BaseExcess measured by hour 6 in 47% of A and 1% of B patients."
+      },
+      {
+        "id": "obs_DBP",
+        "severity": "caution",
+        "subject": "DBP",
+        "observed": 0.44124401240586686,
+        "threshold": 0.15,
+        "message": "DBP measured by hour 6 in 55% of A and 99% of B patients."
+      },
+      {
+        "id": "obs_FiO2",
+        "severity": "caution",
+        "subject": "FiO2",
+        "observed": -0.30561165513832556,
+        "threshold": 0.15,
+        "message": "FiO2 measured by hour 6 in 50% of A and 19% of B patients."
+      },
+      {
+        "id": "obs_pH",
+        "severity": "caution",
+        "subject": "pH",
+        "observed": -0.2837669866660806,
+        "threshold": 0.15,
+        "message": "pH measured by hour 6 in 48% of A and 20% of B patients."
+      },
+      {
+        "id": "obs_PTT",
+        "severity": "caution",
+        "subject": "PTT",
+        "observed": -0.2728271322315188,
+        "threshold": 0.15,
+        "message": "PTT measured by hour 6 in 40% of A and 13% of B patients."
+      },
+      {
+        "id": "obs_PaCO2",
+        "severity": "caution",
+        "subject": "PaCO2",
+        "observed": -0.2579739955791499,
+        "threshold": 0.15,
+        "message": "PaCO2 measured by hour 6 in 45% of A and 20% of B patients."
+      },
+      {
+        "id": "obs_Hct",
+        "severity": "caution",
+        "subject": "Hct",
+        "observed": -0.20839016660862392,
+        "threshold": 0.15,
+        "message": "Hct measured by hour 6 in 60% of A and 39% of B patients."
+      },
+      {
+        "id": "obs_TroponinI",
+        "severity": "caution",
+        "subject": "TroponinI",
+        "observed": 0.20360479030267753,
+        "threshold": 0.15,
+        "message": "TroponinI measured by hour 6 in 1% of A and 21% of B patients."
+      },
+      {
+        "id": "obs_Calcium",
+        "severity": "caution",
+        "subject": "Calcium",
+        "observed": 0.15993230407535985,
+        "threshold": 0.15,
+        "message": "Calcium measured by hour 6 in 32% of A and 48% of B patients."
+      },
+      {
+        "id": "casemix_hours_available",
+        "severity": "caution",
+        "subject": "Hours of record by hour 6",
+        "observed": 0.6391064052456317,
+        "threshold": 0.2,
+        "message": "Hours of record by hour 6 differs between hospitals (standardized difference +0.64)."
+      },
+      {
+        "id": "casemix_labs_observed_ever",
+        "severity": "caution",
+        "subject": "Lab types measured by hour 6",
+        "observed": -0.4239303004034149,
+        "threshold": 0.2,
+        "message": "Lab types measured by hour 6 differs between hospitals (standardized difference -0.42)."
+      },
+      {
+        "id": "casemix_labs_observed_now",
+        "severity": "caution",
+        "subject": "Lab types measured at hour 6",
+        "observed": -0.26577250777048045,
+        "threshold": 0.2,
+        "message": "Lab types measured at hour 6 differs between hospitals (standardized difference -0.27)."
+      },
+      {
+        "id": "casemix_MAP_last",
+        "severity": "caution",
+        "subject": "Mean arterial pressure (last)",
+        "observed": 0.5245540498242005,
+        "threshold": 0.2,
+        "message": "Mean arterial pressure (last) differs between hospitals (standardized difference +0.52)."
+      },
+      {
+        "id": "casemix_SBP_last",
+        "severity": "caution",
+        "subject": "Systolic BP (last)",
+        "observed": 0.3225512947318959,
+        "threshold": 0.2,
+        "message": "Systolic BP (last) differs between hospitals (standardized difference +0.32)."
+      },
+      {
+        "id": "casemix_unit_recorded",
+        "severity": "caution",
+        "subject": "ICU unit recorded",
+        "observed": 0.33573230367316925,
+        "threshold": 0.2,
+        "message": "ICU unit recorded differs between hospitals (standardized difference +0.34)."
+      },
+      {
+        "id": "sets_class_conditional_{No Sepsis}",
+        "severity": "warning",
+        "subject": "Prediction sets (class-conditional)",
+        "observed": 0.1323401768213711,
+        "threshold": 0.1,
+        "message": "{No Sepsis} sets: 42% of A, 55% of B. Set behaviour shifts before any outcome is known."
+      }
+    ]
+  }
+]

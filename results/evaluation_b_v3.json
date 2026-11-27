@@ -1,0 +1,436 @@
+{
+  "state": "REVEALED",
+  "mode": "evaluation",
+  "model_version": "v3_gpu/final/selected_model_v3.json (xgb_d4_eta005_w10_leaf10)",
+  "cohort": {
+    "name": "Hospital B, ICU hour 6, all eligible patients",
+    "n": 19941,
+    "positives": 326,
+    "prevalence": 0.01634822727044782
+  },
+  "methods": {
+    "standard": {
+      "q": [
+        0.04320911954051222,
+        0.04320911954051222
+      ],
+      "b": {
+        "overall": {
+          "coverage": 0.9573742540494459,
+          "covered": 19091,
+          "n": 19941,
+          "ci95": [
+            0.954477893406498,
+            0.960136286687941
+          ]
+        },
+        "by_true_class": {
+          "No Sepsis": {
+            "coverage": 0.9732857507009941,
+            "covered": 19091,
+            "n": 19615,
+            "ci95": [
+              0.9709323354931508,
+              0.9754974236635813
+            ]
+          },
+          "Sepsis": {
+            "coverage": 0.0,
+            "covered": 0,
+            "n": 326,
+            "ci95": [
+              0.0,
+              0.011251800756643227
+            ]
+          }
+        },
+        "avg_set_size": 0.9724186349731708,
+        "state_rates": {
+          "{No Sepsis}": 0.9724186349731708,
+          "{Sepsis}": 0.0,
+          "{Both}": 0.0,
+          "{}": 0.027581365026829147
+        },
+        "state_counts": {
+          "{No Sepsis}": 19391,
+          "{Sepsis}": 0,
+          "{Both}": 0,
+          "{}": 550
+        }
+      },
+      "a_source_test": {
+        "overall": {
+          "coverage": 0.8806045340050378,
+          "covered": 1748,
+          "n": 1985,
+          "ci95": [
+            0.8655235174757159,
+            0.8945507194358563
+          ]
+        },
+        "by_true_class": {
+          "No Sepsis": {
+            "coverage": 0.8977914740626605,
+            "covered": 1748,
+            "n": 1947,
+            "ci95": [
+              0.8834745980841671,
+              0.9108969541590817
+            ]
+          },
+          "Sepsis": {
+            "coverage": 0.0,
+            "covered": 0,
+            "n": 38,
+            "ci95": [
+              0.0,
+              0.09251276141587829
+            ]
+          }
+        },
+        "avg_set_size": 0.8942065491183879,
+        "state_rates": {
+          "{No Sepsis}": 0.8942065491183879,
+          "{Sepsis}": 0.0,
+          "{Both}": 0.0,
+          "{}": 0.10579345088161209
+        },
+        "state_counts": {
+          "{No Sepsis}": 1775,
+          "{Sepsis}": 0,
+          "{Both}": 0,
+          "{}": 210
+        }
+      },
+      "coverage_change": 0.07676972004440807,
+      "sepsis_coverage_change": 0
+    },
+    "class_conditional": {
+      "q": [
+        0.03907409648576725,
+        0.9906682961793007
+      ],
+      "b": {
+        "overall": {
+          "coverage": 0.9597312070608295,
+          "covered": 19138,
+          "n": 19941,
+          "ci95": [
+            0.9569097236129392,
+            0.9624176270494768
+          ]
+        },
+        "by_true_class": {
+          "No Sepsis": {
+            "coverage": 0.9647718582717308,
+            "covered": 18924,
+            "n": 19615,
+            "ci95": [
+              0.9620965701929972,
+              0.967308208452357
+            ]
+          },
+          "Sepsis": {
+            "coverage": 0.656441717791411,
+            "covered": 214,
+            "n": 326,
+            "ci95": [
+              0.6021139641388544,
+              0.7078966905795271
+            ]
+          }
+        },
+        "avg_set_size": 1.4137204754024373,
+        "state_rates": {
+          "{No Sepsis}": 0.5499724186349731,
+          "{Sepsis}": 0.03630710596258964,
+          "{Both}": 0.41372047540243717,
+          "{}": 0.0
+        },
+        "state_counts": {
+          "{No Sepsis}": 10967,
+          "{Sepsis}": 724,
+          "{Both}": 8250,
+          "{}": 0
+        }
+      },
+      "a_source_test": {
+        "overall": {
+          "coverage": 0.8811083123425693,
+          "covered": 1749,
+          "n": 1985,
+          "ci95": [
+            0.866052531236223,
+            0.8950277136656151
+          ]
+        },
+        "by_true_class": {
+          "No Sepsis": {
+            "coverage": 0.8813559322033898,
+            "covered": 1716,
+            "n": 1947,
+            "ci95": [
+              0.8661583834038677,
+              0.8953939095042267
+            ]
+          },
+          "Sepsis": {
+            "coverage": 0.868421052631579,
+            "covered": 33,
+            "n": 38,
+            "ci95": [
+              0.7191361541162467,
+              0.9558625599420856
+            ]
+          }
+        },
+        "avg_set_size": 1.4680100755667507,
+        "state_rates": {
+          "{No Sepsis}": 0.4100755667506297,
+          "{Sepsis}": 0.12191435768261964,
+          "{Both}": 0.4680100755667506,
+          "{}": 0.0
+        },
+        "state_counts": {
+          "{No Sepsis}": 814,
+          "{Sepsis}": 242,
+          "{Both}": 929,
+          "{}": 0
+        }
+      },
+      "coverage_change": 0.07862289471826023,
+      "sepsis_coverage_change": -0.21197933484016795
+    }
+  },
+  "alpha": 0.1,
+  "target_coverage": 0.9,
+  "discrimination": {
+    "b": {
+      "auroc": 0.6332473739109765,
+      "auprc": 0.02904055005873004,
+      "mean_predicted": 0.012061579006225539,
+      "observed_rate": 0.01634822727044782
+    },
+    "a_source_test": {
+      "auroc": 0.7157975833265753,
+      "auprc": 0.05502873695332385,
+      "prevalence": 0.019143576826196475,
+      "n": 1985
+    }
+  },
+  "subgroups": [
+    {
+      "dimension": "Age",
+      "level": "under 45",
+      "n": 3374,
+      "coverage": 0.965619442797866,
+      "ci95": [
+        0.9589060197132553,
+        0.971509192317367
+      ],
+      "sepsis_n": 64,
+      "sepsis_coverage": 0.5625,
+      "sepsis_ci95": [
+        0.4327589000664598,
+        0.686265246451504
+      ]
+    },
+    {
+      "dimension": "Age",
+      "level": "45 to 64",
+      "n": 7681,
+      "coverage": 0.9566462700169249,
+      "ci95": [
+        0.9518503396869186,
+        0.9610916504176119
+      ],
+      "sepsis_n": 126,
+      "sepsis_coverage": 0.6904761904761905,
+      "sepsis_ci95": [
+        0.601980550368654,
+        0.7697754023413421
+      ]
+    },
+    {
+      "dimension": "Age",
+      "level": "65 to 79",
+      "n": 6566,
+      "coverage": 0.9568991775814804,
+      "ci95": [
+        0.9517038757890064,
+        0.9616835522450945
+      ],
+      "sepsis_n": 96,
+      "sepsis_coverage": 0.65625,
+      "sepsis_ci95": [
+        0.5523416580417372,
+        0.7502283552208769
+      ]
+    },
+    {
+      "dimension": "Age",
+      "level": "80 and over",
+      "n": 2320,
+      "coverage": 0.969396551724138,
+      "ci95": [
+        0.9615530358620892,
+        0.9760227515199413
+      ],
+      "sepsis_n": 40,
+      "sepsis_coverage": 0.7,
+      "sepsis_ci95": [
+        0.5346837147458766,
+        0.8343727956067644
+      ]
+    },
+    {
+      "dimension": "Sex",
+      "level": "female",
+      "n": 9245,
+      "coverage": 0.966143861546782,
+      "ci95": [
+        0.9622531613155542,
+        0.9697371048935857
+      ],
+      "sepsis_n": 136,
+      "sepsis_coverage": 0.6691176470588235,
+      "sepsis_ci95": [
+        0.583316473071843,
+        0.7473710106297684
+      ]
+    },
+    {
+      "dimension": "Sex",
+      "level": "male",
+      "n": 10696,
+      "coverage": 0.9541884816753927,
+      "ci95": [
+        0.9500540157939675,
+        0.9580733539915788
+      ],
+      "sepsis_n": 190,
+      "sepsis_coverage": 0.6473684210526316,
+      "sepsis_ci95": [
+        0.5749090576159794,
+        0.7151486823116635
+      ]
+    },
+    {
+      "dimension": "ICU unit",
+      "level": "Medical ICU",
+      "n": 6923,
+      "coverage": 0.9287880976455294,
+      "ci95": [
+        0.9224752551938996,
+        0.9347368535905175
+      ],
+      "sepsis_n": 147,
+      "sepsis_coverage": 0.7619047619047619,
+      "sepsis_ci95": [
+        0.6847390622286444,
+        0.8282109663639065
+      ]
+    },
+    {
+      "dimension": "ICU unit",
+      "level": "Surgical ICU",
+      "n": 6958,
+      "coverage": 0.9768611670020121,
+      "ci95": [
+        0.9730504443667632,
+        0.9802646745767826
+      ],
+      "sepsis_n": 88,
+      "sepsis_coverage": 0.6136363636363636,
+      "sepsis_ci95": [
+        0.5038141275973153,
+        0.71558188565378
+      ]
+    },
+    {
+      "dimension": "ICU unit",
+      "level": "Unit not recorded",
+      "n": 6060,
+      "coverage": 0.9754125412541255,
+      "ci95": [
+        0.9711945326162269,
+        0.979163945653103
+      ],
+      "sepsis_n": 91,
+      "sepsis_coverage": 0.5274725274725275,
+      "sepsis_ci95": [
+        0.4200065321650664,
+        0.633100804675045
+      ]
+    },
+    {
+      "dimension": "Lab testing by hour 6",
+      "level": "0 to 4 lab types",
+      "n": 9584,
+      "coverage": 0.9614983305509182,
+      "ci95": [
+        0.957451306793185,
+        0.9652616865051713
+      ],
+      "sepsis_n": 83,
+      "sepsis_coverage": 0.7590361445783133,
+      "sepsis_ci95": [
+        0.6526738450588527,
+        0.8461760919688717
+      ]
+    },
+    {
+      "dimension": "Lab testing by hour 6",
+      "level": "5 to 9 lab types",
+      "n": 3451,
+      "coverage": 0.9365401332946972,
+      "ci95": [
+        0.9278850885747235,
+        0.9444461196484544
+      ],
+      "sepsis_n": 59,
+      "sepsis_coverage": 0.711864406779661,
+      "sepsis_ci95": [
+        0.579230188695647,
+        0.8223517839501808
+      ]
+    },
+    {
+      "dimension": "Lab testing by hour 6",
+      "level": "10 or more",
+      "n": 6906,
+      "coverage": 0.9688676513176948,
+      "ci95": [
+        0.9644960500351413,
+        0.9728372074061566
+      ],
+      "sepsis_n": 184,
+      "sepsis_coverage": 0.592391304347826,
+      "sepsis_ci95": [
+        0.51765812221367,
+        0.6640977326286492
+      ]
+    }
+  ],
+  "frozen": {
+    "thresholds_from": "results/conformal_v3.json",
+    "conformal_sha256_16": "01b16e2f81fc25d0",
+    "refit_on_b": false
+  },
+  "follows_ledger_entry": {
+    "entry_id": 2,
+    "recorded_at": "2026-11-25T18:43:25.059592+00:00",
+    "content_sha256": "2ed12dad5f2df0430af43e5d8ef393271e6adf53e565d0b4b8cd89fbf5a29dd8",
+    "warnings": 20
+  },
+  "label_source": {
+    "file": "B_primary_LABELS_EVALUATION_ONLY.csv",
+    "sha256_16": "eb54e90d7a22c6f7"
+  },
+  "notes": [
+    "Coverage uses the A thresholds unchanged; a drop is the transfer failure being measured, not something to tune away",
+    "Hospital B was previously unseen by model training, selection and calibration",
+    "Subgroup cells under 10 patients (or sepsis patients) are suppressed"
+  ],
+  "revealed_at": "2026-11-27T06:32:20.296859+00:00"
+}

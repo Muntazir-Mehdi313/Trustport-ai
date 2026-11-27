@@ -1,0 +1,21 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "nav": "top bar",
+  "signature": "investigation record trail + patient replay with observation matrix",
+  "sections": [
+   "mission control",
+   "patient risk and sets",
+   "pending stages"
+  ],
+  "waived": [
+   "F4"
+  ],
+  "prompt": "TRUSTPORT research console",
+  "date": "2026-11-25",
+  "mode": "build"
+ }
+]

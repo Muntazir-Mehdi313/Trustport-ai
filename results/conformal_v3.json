@@ -1,0 +1,138 @@
+{
+  "model_version": "v3_gpu/final/selected_model_v3.json (xgb_d4_eta005_w10_leaf10)",
+  "procedure": "TRUSTPORT AI: split conformal prediction sets for V3 (research only, NOT for clinical use).\n\nProcedure (documented for the Passport):\n  * Calibration cohort: Hospital A conformal-calibration split, ICU hour 6, one row per patient.\n    Never used for training, model selection or probability calibration.\n  * Score: s_y(x) = 1 - p_y(x), with p_1 = V3 calibrated sepsis probability, p_0 = 1 - p_1.\n  * Standard (marginal) split conformal: q = k-th smallest calibration score s_{y_i}(x_i),\n    k = ceil((n + 1)(1 - alpha)). Set = {y : s_y(x) <= q}.\n    Guarantee: P(Y in set) >= 1 - alpha, averaged over patients, IF A-calibration and the new\n    patient are exchangeable. Not a per-patient promise, and not 90% accuracy.\n  * Class-conditional split conformal: same, with a separate q_y from calibration patients whose\n    label is y. Guarantee holds separately within each true class (still marginal within class).\n  * If k > n the quantile is +inf: that label is always included.\n  Validity is claimed only at ICU hour 6 (the calibration landmark) and only for Hospital A-like\n  data. Hospital B coverage must be measured separately (Phase 5).",
+  "score": "s_y(x) = 1 - p_y(x) on V3 calibrated probability",
+  "alpha": 0.1,
+  "target_coverage": 0.9,
+  "landmark_hour": 6,
+  "calibration": {
+    "cohort": "Hospital A conformal-calibration split, ICU hour 6",
+    "file": "A_conformal_calibration_primary.csv",
+    "sha256_16": "fc86d1dd1139206c",
+    "n": 1985,
+    "positives": 38
+  },
+  "methods": {
+    "standard": {
+      "q": [
+        0.04320911954051222,
+        0.04320911954051222
+      ],
+      "rule": {
+        "include_no_sepsis_if_p_at_most": 0.04320911954051222,
+        "include_sepsis_if_p_at_least": 0.9567908804594878
+      },
+      "source_test": {
+        "overall": {
+          "coverage": 0.8806045340050378,
+          "covered": 1748,
+          "n": 1985,
+          "ci95": [
+            0.8655235174757159,
+            0.8945507194358563
+          ]
+        },
+        "by_true_class": {
+          "No Sepsis": {
+            "coverage": 0.8977914740626605,
+            "covered": 1748,
+            "n": 1947,
+            "ci95": [
+              0.8834745980841671,
+              0.9108969541590817
+            ]
+          },
+          "Sepsis": {
+            "coverage": 0.0,
+            "covered": 0,
+            "n": 38,
+            "ci95": [
+              0.0,
+              0.09251276141587829
+            ]
+          }
+        },
+        "avg_set_size": 0.8942065491183879,
+        "state_rates": {
+          "{No Sepsis}": 0.8942065491183879,
+          "{Sepsis}": 0.0,
+          "{Both}": 0.0,
+          "{}": 0.10579345088161209
+        },
+        "state_counts": {
+          "{No Sepsis}": 1775,
+          "{Sepsis}": 0,
+          "{Both}": 0,
+          "{}": 210
+        }
+      }
+    },
+    "class_conditional": {
+      "q": [
+        0.03907409648576725,
+        0.9906682961793007
+      ],
+      "rule": {
+        "include_no_sepsis_if_p_at_most": 0.03907409648576725,
+        "include_sepsis_if_p_at_least": 0.009331703820699255
+      },
+      "source_test": {
+        "overall": {
+          "coverage": 0.8811083123425693,
+          "covered": 1749,
+          "n": 1985,
+          "ci95": [
+            0.866052531236223,
+            0.8950277136656151
+          ]
+        },
+        "by_true_class": {
+          "No Sepsis": {
+            "coverage": 0.8813559322033898,
+            "covered": 1716,
+            "n": 1947,
+            "ci95": [
+              0.8661583834038677,
+              0.8953939095042267
+            ]
+          },
+          "Sepsis": {
+            "coverage": 0.868421052631579,
+            "covered": 33,
+            "n": 38,
+            "ci95": [
+              0.7191361541162467,
+              0.9558625599420856
+            ]
+          }
+        },
+        "avg_set_size": 1.4680100755667507,
+        "state_rates": {
+          "{No Sepsis}": 0.4100755667506297,
+          "{Sepsis}": 0.12191435768261964,
+          "{Both}": 0.4680100755667506,
+          "{}": 0.0
+        },
+        "state_counts": {
+          "{No Sepsis}": 814,
+          "{Sepsis}": 242,
+          "{Both}": 929,
+          "{}": 0
+        }
+      }
+    }
+  },
+  "evaluation_cohort": {
+    "cohort": "Hospital A source test, ICU hour 6 (held out; previously examined in V1/V3, so not a fresh test)",
+    "file": "A_source_test_primary.csv",
+    "sha256_16": "36ac1c699ee59546",
+    "n": 1985,
+    "positives": 38
+  },
+  "created_at": "2026-11-25T18:17:52.199826+00:00",
+  "warnings": [
+    "Coverage is marginal (average over patients), not a per-patient certainty",
+    "Only 38 Sepsis patients in calibration: class-conditional Sepsis threshold is coarse",
+    "Valid only at ICU hour 6 and under A-exchangeability; Hospital B coverage not yet measured"
+  ]
+}

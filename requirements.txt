@@ -1,3 +1,19 @@
+# Python 3.10+ required. Pinned to the versions V3 was trained/saved with:
+# older xgboost reads the saved base_score differently and shifts every score.
+#
+# macOS without Homebrew libomp: xgboost needs OpenMP. Either `brew install libomp`, or reuse
+# scikit-learn's bundled copy before running:
+#   export DYLD_LIBRARY_PATH="$PWD/.venv/lib/python3.11/site-packages/sklearn/.dylibs"
+#
+# Checks:  python test_v3_adapter.py  and  python -m backend.test_api   (both print ALL PASSED)
+# Run API: ./run_api.sh   (docs at http://127.0.0.1:8000/docs)
 numpy>=1.24,<3
 pandas>=2.0,<3
-scikit-learn>=1.3,<2
+scikit-learn==1.9.1
+xgboost==3.2.0
+joblib>=1.3
+# backend
+fastapi>=0.110
+uvicorn>=0.29
+httpx>=0.27  # tests only
+fpdf2>=2.7  # Safety Passport PDF export

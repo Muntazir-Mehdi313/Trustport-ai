@@ -1,0 +1,10 @@
+# Patient-level data, predictions and environments must never reach public Git.
+data/
+*.psv
+*PRIVATE*
+*EVALUATION_ONLY*
+.venv*/
+__pycache__/
+# Lists every raw PhysioNet file name (patient IDs)
+TRUSTPORT_INVENTORY/
+.DS_Store

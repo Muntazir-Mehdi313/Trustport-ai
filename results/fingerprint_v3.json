@@ -1,0 +1,956 @@
+{
+  "mode": "blind",
+  "outcomes": "HIDDEN",
+  "labels_read": false,
+  "model_version": "v3_gpu/final/selected_model_v3.json (xgb_d4_eta005_w10_leaf10)",
+  "feature_set_sha256_16": "8c00619d3cbc86f3",
+  "cohorts": {
+    "a": {
+      "name": "Hospital A conformal-calibration cohort, ICU hour 6",
+      "n": 1985
+    },
+    "b": {
+      "name": "Hospital B, ICU hour 6, all eligible patients",
+      "n": 19941
+    }
+  },
+  "signals": [
+    {
+      "signal": "HCO3",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.5158690176322418,
+      "b_rate_by_hour6": 0.008224261571636327,
+      "diff": -0.5076447560606054,
+      "a_rate_at_hour6": 0.09370277078085643,
+      "b_rate_at_hour6": 0.0030590241211574144
+    },
+    {
+      "signal": "Chloride",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.5153652392947103,
+      "b_rate_by_hour6": 0.052404593550975376,
+      "diff": -0.46296064574373497,
+      "a_rate_at_hour6": 0.09722921914357682,
+      "b_rate_at_hour6": 0.009678551727596409
+    },
+    {
+      "signal": "BaseExcess",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.46750629722921916,
+      "b_rate_by_hour6": 0.011132841883556491,
+      "diff": -0.45637345534566265,
+      "a_rate_at_hour6": 0.17632241813602015,
+      "b_rate_at_hour6": 0.0041121307858181634
+    },
+    {
+      "signal": "DBP",
+      "kind": "vital",
+      "a_rate_by_hour6": 0.5511335012594458,
+      "b_rate_by_hour6": 0.9923775136653127,
+      "diff": 0.44124401240586686,
+      "a_rate_at_hour6": 0.52544080604534,
+      "b_rate_at_hour6": 0.894438593851863
+    },
+    {
+      "signal": "FiO2",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.49672544080604536,
+      "b_rate_by_hour6": 0.19111378566771978,
+      "diff": -0.30561165513832556,
+      "a_rate_at_hour6": 0.2075566750629723,
+      "b_rate_at_hour6": 0.03856376310114839
+    },
+    {
+      "signal": "pH",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.47909319899244335,
+      "b_rate_by_hour6": 0.19532621232636277,
+      "diff": -0.2837669866660806,
+      "a_rate_at_hour6": 0.181360201511335,
+      "b_rate_at_hour6": 0.03991775738428364
+    },
+    {
+      "signal": "PTT",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.4005037783375315,
+      "b_rate_by_hour6": 0.12767664610601273,
+      "diff": -0.2728271322315188,
+      "a_rate_at_hour6": 0.062468513853904284,
+      "b_rate_at_hour6": 0.01338949902211524
+    },
+    {
+      "signal": "PaCO2",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.4534005037783375,
+      "b_rate_by_hour6": 0.1954265081991876,
+      "diff": -0.2579739955791499,
+      "a_rate_at_hour6": 0.15163727959697734,
+      "b_rate_at_hour6": 0.04016849706634572
+    },
+    {
+      "signal": "Hct",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.5989924433249371,
+      "b_rate_by_hour6": 0.39060227671631315,
+      "diff": -0.20839016660862392,
+      "a_rate_at_hour6": 0.1531486146095718,
+      "b_rate_at_hour6": 0.07211273256105512
+    },
+    {
+      "signal": "TroponinI",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.010075566750629723,
+      "b_rate_by_hour6": 0.21368035705330726,
+      "diff": 0.20360479030267753,
+      "a_rate_at_hour6": 0.003022670025188917,
+      "b_rate_at_hour6": 0.03169349581264731
+    },
+    {
+      "signal": "Calcium",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.3163727959697733,
+      "b_rate_by_hour6": 0.47630510004513316,
+      "diff": 0.15993230407535985,
+      "a_rate_at_hour6": 0.06649874055415617,
+      "b_rate_at_hour6": 0.09232235093525902
+    },
+    {
+      "signal": "BUN",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.5188916876574308,
+      "b_rate_by_hour6": 0.38483526402888524,
+      "diff": -0.13405642362854553,
+      "a_rate_at_hour6": 0.09370277078085643,
+      "b_rate_at_hour6": 0.06689734717416378
+    },
+    {
+      "signal": "Hgb",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.52544080604534,
+      "b_rate_by_hour6": 0.3923574544907477,
+      "diff": -0.13308335155459233,
+      "a_rate_at_hour6": 0.1052896725440806,
+      "b_rate_at_hour6": 0.07181184494258061
+    },
+    {
+      "signal": "Glucose",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.5838790931989924,
+      "b_rate_by_hour6": 0.7032245123113184,
+      "diff": 0.11934541911232599,
+      "a_rate_at_hour6": 0.16171284634760705,
+      "b_rate_at_hour6": 0.2543001855473647
+    },
+    {
+      "signal": "EtCO2",
+      "kind": "vital",
+      "a_rate_by_hour6": 0.0,
+      "b_rate_by_hour6": 0.11042575598014141,
+      "diff": 0.11042575598014141,
+      "a_rate_at_hour6": 0.0,
+      "b_rate_at_hour6": 0.08545208364675794
+    },
+    {
+      "signal": "Bilirubin_total",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.09924433249370278,
+      "b_rate_by_hour6": 0.2029988465974625,
+      "diff": 0.10375451410375973,
+      "a_rate_at_hour6": 0.012594458438287154,
+      "b_rate_at_hour6": 0.024973672333383483
+    },
+    {
+      "signal": "Phosphate",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.31133501259445845,
+      "b_rate_by_hour6": 0.21398124467178176,
+      "diff": -0.09735376792267669,
+      "a_rate_at_hour6": 0.06599496221662468,
+      "b_rate_at_hour6": 0.037560804372900054
+    },
+    {
+      "signal": "Alkalinephos",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.10831234256926953,
+      "b_rate_by_hour6": 0.202697958978988,
+      "diff": 0.09438561640971849,
+      "a_rate_at_hour6": 0.01309823677581864,
+      "b_rate_at_hour6": 0.024973672333383483
+    },
+    {
+      "signal": "Platelets",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.46851385390428213,
+      "b_rate_by_hour6": 0.3749059726192267,
+      "diff": -0.09360788128505543,
+      "a_rate_at_hour6": 0.0871536523929471,
+      "b_rate_at_hour6": 0.06529261320896645
+    },
+    {
+      "signal": "WBC",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.46297229219143576,
+      "b_rate_by_hour6": 0.3694398475502733,
+      "diff": -0.09353244464116245,
+      "a_rate_at_hour6": 0.0871536523929471,
+      "b_rate_at_hour6": 0.06438995035354295
+    },
+    {
+      "signal": "AST",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.11133501259445844,
+      "b_rate_by_hour6": 0.20259766310616317,
+      "diff": 0.09126265051170473,
+      "a_rate_at_hour6": 0.014105793450881612,
+      "b_rate_at_hour6": 0.024923524396971066
+    },
+    {
+      "signal": "Magnesium",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.3994962216624685,
+      "b_rate_by_hour6": 0.31382578606890327,
+      "diff": -0.08567043559356524,
+      "a_rate_at_hour6": 0.08916876574307304,
+      "b_rate_at_hour6": 0.056617020209618375
+    },
+    {
+      "signal": "Creatinine",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.4695214105793451,
+      "b_rate_by_hour6": 0.38523644752018454,
+      "diff": -0.08428496305916056,
+      "a_rate_at_hour6": 0.0801007556675063,
+      "b_rate_at_hour6": 0.0669474951105762
+    },
+    {
+      "signal": "SaO2",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.23526448362720404,
+      "b_rate_by_hour6": 0.1663908530163984,
+      "diff": -0.06887363061080565,
+      "a_rate_at_hour6": 0.09722921914357682,
+      "b_rate_at_hour6": 0.034752519933804724
+    },
+    {
+      "signal": "Potassium",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.5581863979848867,
+      "b_rate_by_hour6": 0.4976179730204102,
+      "diff": -0.06056842496447645,
+      "a_rate_at_hour6": 0.13602015113350127,
+      "b_rate_at_hour6": 0.10175016298079334
+    },
+    {
+      "signal": "SBP",
+      "kind": "vital",
+      "a_rate_by_hour6": 0.9491183879093199,
+      "b_rate_by_hour6": 0.9924778095381375,
+      "diff": 0.04335942162881756,
+      "a_rate_at_hour6": 0.9002518891687658,
+      "b_rate_at_hour6": 0.8946893335339251
+    },
+    {
+      "signal": "Lactate",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.1959697732997481,
+      "b_rate_by_hour6": 0.16273005365829196,
+      "diff": -0.03323971964145614,
+      "a_rate_at_hour6": 0.055415617128463476,
+      "b_rate_at_hour6": 0.03470237199739231
+    },
+    {
+      "signal": "Resp",
+      "kind": "vital",
+      "a_rate_by_hour6": 0.9904282115869018,
+      "b_rate_by_hour6": 0.9639436337194724,
+      "diff": -0.026484577867429304,
+      "a_rate_at_hour6": 0.9415617128463476,
+      "b_rate_at_hour6": 0.8169098841582669
+    },
+    {
+      "signal": "MAP",
+      "kind": "vital",
+      "a_rate_by_hour6": 0.9954659949622167,
+      "b_rate_by_hour6": 0.9709643448172107,
+      "diff": -0.024501650145005938,
+      "a_rate_at_hour6": 0.945088161209068,
+      "b_rate_at_hour6": 0.8839576751416679
+    },
+    {
+      "signal": "Bilirubin_direct",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.00906801007556675,
+      "b_rate_by_hour6": 0.03154305200341006,
+      "diff": 0.02247504192784331,
+      "a_rate_at_hour6": 0.0020151133501259445,
+      "b_rate_at_hour6": 0.0034602076124567475
+    },
+    {
+      "signal": "Temp",
+      "kind": "vital",
+      "a_rate_by_hour6": 0.9083123425692695,
+      "b_rate_by_hour6": 0.897196730354546,
+      "diff": -0.01111561221472357,
+      "a_rate_at_hour6": 0.3924433249370277,
+      "b_rate_at_hour6": 0.36477608946391854
+    },
+    {
+      "signal": "HR",
+      "kind": "vital",
+      "a_rate_by_hour6": 0.996977329974811,
+      "b_rate_by_hour6": 0.9943834311218094,
+      "diff": -0.0025938988530016527,
+      "a_rate_at_hour6": 0.9632241813602015,
+      "b_rate_at_hour6": 0.90827942430169
+    },
+    {
+      "signal": "Fibrinogen",
+      "kind": "lab",
+      "a_rate_by_hour6": 0.05037783375314862,
+      "b_rate_by_hour6": 0.04909482974775588,
+      "diff": -0.0012830040053927391,
+      "a_rate_at_hour6": 0.00654911838790932,
+      "b_rate_at_hour6": 0.007522190461862494
+    },
+    {
+      "signal": "O2Sat",
+      "kind": "vital",
+      "a_rate_by_hour6": 0.9909319899244332,
+      "b_rate_by_hour6": 0.9917757384283636,
+      "diff": 0.0008437485039304304,
+      "a_rate_at_hour6": 0.9259445843828715,
+      "b_rate_at_hour6": 0.8934857830600271
+    }
+  ],
+  "casemix": [
+    {
+      "feature": "Age_current",
+      "name": "Age",
+      "smd": -0.09623640519872592,
+      "a_mean": 62.26486649874056,
+      "b_mean": 60.66340705079986,
+      "a_n": 1985,
+      "b_n": 19941
+    },
+    {
+      "feature": "Gender_current",
+      "name": "Male share",
+      "smd": -0.10193379405306809,
+      "a_mean": 0.5869017632241813,
+      "b_mean": 0.5363823278672083,
+      "a_n": 1985,
+      "b_n": 19941
+    },
+    {
+      "feature": "HospAdmTime_current",
+      "name": "Hours from hospital to ICU admission",
+      "smd": -0.03270707695645809,
+      "a_mean": -50.22003526448362,
+      "b_mean": -55.01506644601576,
+      "a_n": 1985,
+      "b_n": 19941
+    },
+    {
+      "feature": "hours_available",
+      "name": "Hours of record by hour 6",
+      "smd": 0.6391064052456317,
+      "a_mean": 5.31183879093199,
+      "b_mean": 5.889925279574745,
+      "a_n": 1985,
+      "b_n": 19941
+    },
+    {
+      "feature": "labs_observed_ever",
+      "name": "Lab types measured by hour 6",
+      "smd": -0.4239303004034149,
+      "a_mean": 9.361712846347608,
+      "b_mean": 6.515370342510406,
+      "a_n": 1985,
+      "b_n": 19941
+    },
+    {
+      "feature": "labs_observed_now",
+      "name": "Lab types measured at hour 6",
+      "smd": -0.26577250777048045,
+      "a_mean": 2.3002518891687656,
+      "b_mean": 1.2858933854871872,
+      "a_n": 1985,
+      "b_n": 19941
+    },
+    {
+      "feature": "HR_last",
+      "name": "Heart rate (last)",
+      "smd": -0.08047100202646533,
+      "a_mean": 84.6543708943911,
+      "b_mean": 83.24340612234606,
+      "a_n": 1979,
+      "b_n": 19829
+    },
+    {
+      "feature": "MAP_last",
+      "name": "Mean arterial pressure (last)",
+      "smd": 0.5245540498242005,
+      "a_mean": 78.17527327935223,
+      "b_mean": 86.45795888854457,
+      "a_n": 1976,
+      "b_n": 19362
+    },
+    {
+      "feature": "Resp_last",
+      "name": "Respiratory rate (last)",
+      "smd": 0.08485283778393873,
+      "a_mean": 17.818921668362158,
+      "b_mean": 18.23496514410571,
+      "a_n": 1966,
+      "b_n": 19222
+    },
+    {
+      "feature": "Temp_last",
+      "name": "Temperature (last)",
+      "smd": -0.05846880581452981,
+      "a_mean": 36.7553078202995,
+      "b_mean": 36.70927281873568,
+      "a_n": 1803,
+      "b_n": 17891
+    },
+    {
+      "feature": "O2Sat_last",
+      "name": "SpO2 (last)",
+      "smd": -0.10220224460482129,
+      "a_mean": 97.76334519572954,
+      "b_mean": 97.43907063760935,
+      "a_n": 1967,
+      "b_n": 19777
+    },
+    {
+      "feature": "SBP_last",
+      "name": "Systolic BP (last)",
+      "smd": 0.3225512947318959,
+      "a_mean": 118.41224522292993,
+      "b_mean": 125.76251730584609,
+      "a_n": 1884,
+      "b_n": 19791
+    },
+    {
+      "feature": "unit_recorded",
+      "name": "ICU unit recorded",
+      "smd": 0.33573230367316925,
+      "a_mean": 0.5350125944584383,
+      "b_mean": 0.6961035053407553,
+      "a_n": 1985,
+      "b_n": 19941
+    }
+  ],
+  "outputs": {
+    "score_bins": [
+      0.0,
+      0.005,
+      0.01,
+      0.015,
+      0.02,
+      0.03,
+      0.04,
+      0.06,
+      0.08,
+      0.12,
+      1.0
+    ],
+    "a_hist": [
+      385,
+      495,
+      328,
+      198,
+      241,
+      137,
+      101,
+      48,
+      37,
+      15
+    ],
+    "b_hist": [
+      5598,
+      5965,
+      3275,
+      1923,
+      1819,
+      676,
+      503,
+      108,
+      63,
+      11
+    ],
+    "a_median": 0.011455310187372994,
+    "b_median": 0.008339335909764966,
+    "a_p90": 0.04037269354727961,
+    "b_p90": 0.025244705929853554,
+    "sets": {
+      "standard": {
+        "a": {
+          "{No Sepsis}": 0.9123425692695214,
+          "{Sepsis}": 0.0,
+          "{Both}": 0.0,
+          "{}": 0.08765743073047859
+        },
+        "b": {
+          "{No Sepsis}": 0.9724186349731708,
+          "{Sepsis}": 0.0,
+          "{Both}": 0.0,
+          "{}": 0.027581365026829147
+        },
+        "a_n": 1985,
+        "b_n": 19941
+      },
+      "class_conditional": {
+        "a": {
+          "{No Sepsis}": 0.41763224181360203,
+          "{Sepsis}": 0.10629722921914357,
+          "{Both}": 0.4760705289672544,
+          "{}": 0.0
+        },
+        "b": {
+          "{No Sepsis}": 0.5499724186349731,
+          "{Sepsis}": 0.03630710596258964,
+          "{Both}": 0.41372047540243717,
+          "{}": 0.0
+        },
+        "a_n": 1985,
+        "b_n": 19941
+      }
+    }
+  },
+  "overlap": {
+    "domain_auc": 0.997723763692313,
+    "folds": 5,
+    "propensity_bins": [
+      0.0,
+      0.05,
+      0.1,
+      0.15000000000000002,
+      0.2,
+      0.25,
+      0.30000000000000004,
+      0.35000000000000003,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6000000000000001,
+      0.65,
+      0.7000000000000001,
+      0.75,
+      0.8,
+      0.8500000000000001,
+      0.9,
+      0.9500000000000001,
+      1.0
+    ],
+    "a_hist": [
+      1818,
+      29,
+      4,
+      7,
+      8,
+      4,
+      8,
+      5,
+      4,
+      8,
+      6,
+      7,
+      6,
+      8,
+      6,
+      8,
+      5,
+      11,
+      13,
+      20
+    ],
+    "b_hist": [
+      8,
+      7,
+      11,
+      10,
+      11,
+      7,
+      12,
+      17,
+      22,
+      27,
+      20,
+      22,
+      38,
+      45,
+      70,
+      75,
+      125,
+      218,
+      496,
+      18700
+    ],
+    "ess": 17.22019385146016,
+    "ess_fraction": 0.008675160630458518,
+    "n_a": 1985,
+    "max_weight_share": 0.14386172604251235,
+    "b_share_outside_a_support": 0.9377664109121909,
+    "a_share_unlike_b": 0.9158690176322418,
+    "meaning": "Weights that would make the A reference look like B; ESS = (sum w)^2 / sum w^2",
+    "by_group": {
+      "case_mix": {
+        "domain_auc": 0.942400534978691,
+        "ess": 336.1414438859981,
+        "ess_fraction": 0.16934077777632148,
+        "n_features": 9,
+        "features": [
+          "Age_current",
+          "Gender_current",
+          "HospAdmTime_current",
+          "HR_last",
+          "O2Sat_last",
+          "Temp_last",
+          "SBP_last",
+          "MAP_last",
+          "Resp_last"
+        ]
+      },
+      "observation_pattern": {
+        "domain_auc": 0.9960824103649848,
+        "ess": 5.5562849470075335,
+        "ess_fraction": 0.002799135993454677,
+        "n_features": 84,
+        "features": "84 mask features"
+      }
+    }
+  },
+  "subgroups": [
+    {
+      "dimension": "Age",
+      "level": "under 45",
+      "a_n": 315,
+      "b_n": 3374,
+      "a_share": 0.15869017632241814,
+      "b_share": 0.1691991374554937,
+      "share_ratio": 1.0662231360290635,
+      "b_mean_propensity": 0.981176699887502,
+      "b_both_rate": 0.36870183758150565
+    },
+    {
+      "dimension": "Age",
+      "level": "45 to 64",
+      "a_n": 713,
+      "b_n": 7681,
+      "a_share": 0.35919395465994963,
+      "b_share": 0.38518629958377215,
+      "share_ratio": 1.0723629799071357,
+      "b_mean_propensity": 0.9812595296868762,
+      "b_both_rate": 0.4276786876708762
+    },
+    {
+      "dimension": "Age",
+      "level": "65 to 79",
+      "a_n": 654,
+      "b_n": 6566,
+      "a_share": 0.3294710327455919,
+      "b_share": 0.3292713504839276,
+      "share_ratio": 0.9993939307501473,
+      "b_mean_propensity": 0.9837672426930837,
+      "b_both_rate": 0.4136460554371002
+    },
+    {
+      "dimension": "Age",
+      "level": "80 and over",
+      "a_n": 303,
+      "b_n": 2320,
+      "a_share": 0.1526448362720403,
+      "b_share": 0.11634321247680658,
+      "share_ratio": 0.7621824315724787,
+      "b_mean_propensity": 0.9805325656619011,
+      "b_both_rate": 0.4331896551724138
+    },
+    {
+      "dimension": "Sex",
+      "level": "female",
+      "a_n": 820,
+      "b_n": 9245,
+      "a_share": 0.41309823677581864,
+      "b_share": 0.46361767213279176,
+      "share_ratio": 1.12229399900438,
+      "b_mean_propensity": 0.9793811023288527,
+      "b_both_rate": 0.38247701460248784
+    },
+    {
+      "dimension": "Sex",
+      "level": "male",
+      "a_n": 1165,
+      "b_n": 10696,
+      "a_share": 0.5869017632241813,
+      "b_share": 0.5363823278672083,
+      "share_ratio": 0.9139218204432692,
+      "b_mean_propensity": 0.9842387443692485,
+      "b_both_rate": 0.44072550486163053
+    },
+    {
+      "dimension": "ICU unit",
+      "level": "Medical ICU",
+      "a_n": 552,
+      "b_n": 6923,
+      "a_share": 0.27808564231738037,
+      "b_share": 0.34717416378316035,
+      "share_ratio": 1.2484433244738646,
+      "b_mean_propensity": 0.9902331393492554,
+      "b_both_rate": 0.5399393326592518
+    },
+    {
+      "dimension": "ICU unit",
+      "level": "Surgical ICU",
+      "a_n": 510,
+      "b_n": 6958,
+      "a_share": 0.25692695214105793,
+      "b_share": 0.3489293415575949,
+      "share_ratio": 1.3580877313565214,
+      "b_mean_propensity": 0.9878303965970375,
+      "b_both_rate": 0.34636389767174475
+    },
+    {
+      "dimension": "ICU unit",
+      "level": "Unit not recorded",
+      "a_n": 923,
+      "b_n": 6060,
+      "a_share": 0.4649874055415617,
+      "b_share": 0.3038964946592448,
+      "share_ratio": 0.6535585502693401,
+      "b_mean_propensity": 0.9658561019086869,
+      "b_both_rate": 0.3468646864686469
+    },
+    {
+      "dimension": "Lab testing by hour 6",
+      "level": "0 to 4 lab types",
+      "a_n": 688,
+      "b_n": 9584,
+      "a_share": 0.3465994962216625,
+      "b_share": 0.48061782257660096,
+      "share_ratio": 1.386666246823478,
+      "b_mean_propensity": 0.9710527972523871,
+      "b_both_rate": 0.44104757929883137
+    },
+    {
+      "dimension": "Lab testing by hour 6",
+      "level": "5 to 9 lab types",
+      "a_n": 249,
+      "b_n": 3451,
+      "a_share": 0.12544080604534005,
+      "b_share": 0.17306052855924978,
+      "share_ratio": 1.3796190730526539,
+      "b_mean_propensity": 0.9919343052993932,
+      "b_both_rate": 0.5042016806722689
+    },
+    {
+      "dimension": "Lab testing by hour 6",
+      "level": "10 or more",
+      "a_n": 1048,
+      "b_n": 6906,
+      "a_share": 0.5279596977329974,
+      "b_share": 0.34632164886414923,
+      "share_ratio": 0.6559622833924964,
+      "b_mean_propensity": 0.9921894880319491,
+      "b_both_rate": 0.3305821025195482
+    }
+  ],
+  "rules": {
+    "domain_auc_caution": 0.7,
+    "domain_auc_warning": 0.8,
+    "ess_fraction_warning": 0.25,
+    "observation_rate_diff": 0.15,
+    "smd_flag": 0.2,
+    "set_state_shift": 0.1,
+    "subgroup_share_ratio": 1.5,
+    "subgroup_min_b": 50,
+    "subgroup_low_overlap_propensity": 0.8
+  },
+  "notes": [
+    "Observation rates are a proxy for testing patterns, not clinician intent",
+    "Differences are associations; none of this says why coverage would change",
+    "Subgroup counts under 10 are suppressed"
+  ],
+  "warnings": [
+    {
+      "id": "domain_separable",
+      "severity": "warning",
+      "subject": "Hospital mix",
+      "observed": 0.997723763692313,
+      "threshold": 0.8,
+      "message": "Features alone tell Hospital A from B with AUROC 0.998. The prediction sets assume B patients resemble A."
+    },
+    {
+      "id": "weak_overlap",
+      "severity": "warning",
+      "subject": "Reweighting",
+      "observed": 0.008675160630458518,
+      "threshold": 0.25,
+      "message": "Reweighting A to look like B keeps an effective 17 of 1,985 patients. Weighted corrections would rest on few people."
+    },
+    {
+      "id": "obs_HCO3",
+      "severity": "caution",
+      "subject": "HCO3",
+      "observed": -0.5076447560606054,
+      "threshold": 0.15,
+      "message": "HCO3 measured by hour 6 in 52% of A and 1% of B patients."
+    },
+    {
+      "id": "obs_Chloride",
+      "severity": "caution",
+      "subject": "Chloride",
+      "observed": -0.46296064574373497,
+      "threshold": 0.15,
+      "message": "Chloride measured by hour 6 in 52% of A and 5% of B patients."
+    },
+    {
+      "id": "obs_BaseExcess",
+      "severity": "caution",
+      "subject": "BaseExcess",
+      "observed": -0.45637345534566265,
+      "threshold": 0.15,
+      "message": "BaseExcess measured by hour 6 in 47% of A and 1% of B patients."
+    },
+    {
+      "id": "obs_DBP",
+      "severity": "caution",
+      "subject": "DBP",
+      "observed": 0.44124401240586686,
+      "threshold": 0.15,
+      "message": "DBP measured by hour 6 in 55% of A and 99% of B patients."
+    },
+    {
+      "id": "obs_FiO2",
+      "severity": "caution",
+      "subject": "FiO2",
+      "observed": -0.30561165513832556,
+      "threshold": 0.15,
+      "message": "FiO2 measured by hour 6 in 50% of A and 19% of B patients."
+    },
+    {
+      "id": "obs_pH",
+      "severity": "caution",
+      "subject": "pH",
+      "observed": -0.2837669866660806,
+      "threshold": 0.15,
+      "message": "pH measured by hour 6 in 48% of A and 20% of B patients."
+    },
+    {
+      "id": "obs_PTT",
+      "severity": "caution",
+      "subject": "PTT",
+      "observed": -0.2728271322315188,
+      "threshold": 0.15,
+      "message": "PTT measured by hour 6 in 40% of A and 13% of B patients."
+    },
+    {
+      "id": "obs_PaCO2",
+      "severity": "caution",
+      "subject": "PaCO2",
+      "observed": -0.2579739955791499,
+      "threshold": 0.15,
+      "message": "PaCO2 measured by hour 6 in 45% of A and 20% of B patients."
+    },
+    {
+      "id": "obs_Hct",
+      "severity": "caution",
+      "subject": "Hct",
+      "observed": -0.20839016660862392,
+      "threshold": 0.15,
+      "message": "Hct measured by hour 6 in 60% of A and 39% of B patients."
+    },
+    {
+      "id": "obs_TroponinI",
+      "severity": "caution",
+      "subject": "TroponinI",
+      "observed": 0.20360479030267753,
+      "threshold": 0.15,
+      "message": "TroponinI measured by hour 6 in 1% of A and 21% of B patients."
+    },
+    {
+      "id": "obs_Calcium",
+      "severity": "caution",
+      "subject": "Calcium",
+      "observed": 0.15993230407535985,
+      "threshold": 0.15,
+      "message": "Calcium measured by hour 6 in 32% of A and 48% of B patients."
+    },
+    {
+      "id": "casemix_hours_available",
+      "severity": "caution",
+      "subject": "Hours of record by hour 6",
+      "observed": 0.6391064052456317,
+      "threshold": 0.2,
+      "message": "Hours of record by hour 6 differs between hospitals (standardized difference +0.64)."
+    },
+    {
+      "id": "casemix_labs_observed_ever",
+      "severity": "caution",
+      "subject": "Lab types measured by hour 6",
+      "observed": -0.4239303004034149,
+      "threshold": 0.2,
+      "message": "Lab types measured by hour 6 differs between hospitals (standardized difference -0.42)."
+    },
+    {
+      "id": "casemix_labs_observed_now",
+      "severity": "caution",
+      "subject": "Lab types measured at hour 6",
+      "observed": -0.26577250777048045,
+      "threshold": 0.2,
+      "message": "Lab types measured at hour 6 differs between hospitals (standardized difference -0.27)."
+    },
+    {
+      "id": "casemix_MAP_last",
+      "severity": "caution",
+      "subject": "Mean arterial pressure (last)",
+      "observed": 0.5245540498242005,
+      "threshold": 0.2,
+      "message": "Mean arterial pressure (last) differs between hospitals (standardized difference +0.52)."
+    },
+    {
+      "id": "casemix_SBP_last",
+      "severity": "caution",
+      "subject": "Systolic BP (last)",
+      "observed": 0.3225512947318959,
+      "threshold": 0.2,
+      "message": "Systolic BP (last) differs between hospitals (standardized difference +0.32)."
+    },
+    {
+      "id": "casemix_unit_recorded",
+      "severity": "caution",
+      "subject": "ICU unit recorded",
+      "observed": 0.33573230367316925,
+      "threshold": 0.2,
+      "message": "ICU unit recorded differs between hospitals (standardized difference +0.34)."
+    },
+    {
+      "id": "sets_class_conditional_{No Sepsis}",
+      "severity": "warning",
+      "subject": "Prediction sets (class-conditional)",
+      "observed": 0.1323401768213711,
+      "threshold": 0.1,
+      "message": "{No Sepsis} sets: 42% of A, 55% of B. Set behaviour shifts before any outcome is known."
+    }
+  ],
+  "inputs": {
+    "a": {
+      "file": "A_conformal_calibration_primary.csv",
+      "sha256_16": "fc86d1dd1139206c",
+      "n": 1985,
+      "columns_read": "all except label columns"
+    },
+    "b": {
+      "file": "B_primary_BLINDED.csv",
+      "sha256_16": "7b580322fdc5e014",
+      "n": 19941
+    }
+  },
+  "created_at": "2026-11-25T18:43:25.058016+00:00",
+  "ledger_entry": {
+    "entry_id": 2,
+    "recorded_at": "2026-11-25T18:43:25.059592+00:00",
+    "content_sha256": "2ed12dad5f2df0430af43e5d8ef393271e6adf53e565d0b4b8cd89fbf5a29dd8"
+  }
+}
