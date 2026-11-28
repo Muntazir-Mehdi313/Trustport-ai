@@ -3,32 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Trustport: sepsis model safety investigation</title>
-  <meta name="description" content="A research investigation of whether a frozen sepsis model stays trustworthy when moved from one hospital to another. Not for clinical use.">
+  <title>TRUSTPORT AI: can a sepsis model be trusted at another hospital?</title>
+  <meta name="description" content="A research platform that investigates whether a sepsis prediction model built at one hospital stays reliable at another. Research prototype, not clinically validated.">
+  <meta name="theme-color" content="#0d1424">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css">
+  <script src="config.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="bar">
     <div class="container bar__inner">
-      <a class="wordmark" href="#/" aria-label="Trustport, mission control">Trustport</a>
-      <nav class="bar__nav" aria-label="Screens">
-        <a href="#/" data-nav="mission">Mission control</a>
+      <a class="wordmark" href="#/" aria-label="TRUSTPORT AI home"><span class="wordmark__mark" aria-hidden="true"></span>TRUSTPORT <span>AI</span></a>
+      <nav class="bar__nav" aria-label="Main">
+        <a href="#/mission" data-nav="mission">Mission control</a>
         <a href="#/patient" data-nav="patient">Patient</a>
         <a href="#/fingerprint" data-nav="fingerprint">Fingerprint</a>
         <a href="#/autopsy" data-nav="autopsy">Autopsy</a>
         <a href="#/twin" data-nav="twin">Digital twin</a>
         <a href="#/passport" data-nav="passport">Passport</a>
       </nav>
-      <p class="bar__note">Research only. Not for patient care.</p>
     </div>
   </header>
-  <main id="main" class="container" tabindex="-1">
-    <noscript><p class="notice">This investigation needs JavaScript to load results from the Trustport backend.</p></noscript>
+  <main id="main" tabindex="-1">
+    <noscript><div class="container"><p class="note">TRUSTPORT AI loads its results from the research backend and needs JavaScript.</p></div></noscript>
   </main>
+  <footer class="foot">
+    <div class="container foot__inner">
+      <p><strong>TRUSTPORT AI</strong> research prototype, built on public PhysioNet Challenge 2019 data.</p>
+      <p><a href="#/home/integrity">Research integrity and limitations</a></p>
+    </div>
+  </footer>
 </body>
 </html>

@@ -138,4 +138,18 @@ assert pdf.status_code == 200 and pdf.content[:5] == b'%PDF-' and 'attachment' i
 assert c.get('/api/passport?format=docx').status_code == 400
 assert all(s['state'] != 'PENDING' for s in ok(c.get('/api/pipeline')))
 print(f"13. repairs {rr['state']}; passport JSON and PDF export ({len(pdf.content):,} bytes); every stage has evidence")
+
+import backend.app as appmod  # noqa: E402
+import evaluation_v3  # noqa: E402
+log_before = (evaluation_v3.RESULTS / 'reveal_log.json').read_bytes()
+appmod.READ_ONLY = True
+try:
+    r = c.post('/api/evaluation/reveal', json={'requested_by': 'read-only test', 'confirm': evaluation_v3.CONFIRM})
+    assert r.status_code == 403, r.status_code
+finally:
+    appmod.READ_ONLY = False
+assert (evaluation_v3.RESULTS / 'reveal_log.json').read_bytes() == log_before
+site = c.get('/')
+assert 'config.js' in site.text and c.get('/config.js').status_code == 200 and c.get('/hero3d.js').status_code == 200
+print('14. read-only mode refuses the reveal without touching the log; site, config and 3D hero files are served')
 print('ALL PASSED')

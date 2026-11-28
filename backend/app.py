@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Optional
@@ -30,8 +31,12 @@ API_VERSION = '0.8.0'
 
 app = FastAPI(title='TRUSTPORT AI', version=API_VERSION,
               description='Research prototype only. No diagnosis or treatment use.')
-app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173', 'http://127.0.0.1:5173'],
-                   allow_methods=['*'], allow_headers=['*'])
+# A frontend hosted elsewhere (e.g. Vercel) is allowed by listing its origin(s), comma-separated.
+EXTRA_ORIGINS = [o.strip() for o in os.environ.get('TRUSTPORT_CORS_ORIGINS', '').split(',') if o.strip()]
+# Public deployments set TRUSTPORT_READ_ONLY=1 so visitors cannot append to the permanent reveal log.
+READ_ONLY = os.environ.get('TRUSTPORT_READ_ONLY', '') == '1'
+app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173', 'http://127.0.0.1:5173', *EXTRA_ORIGINS],
+                   allow_methods=['GET', 'POST'], allow_headers=['Content-Type'])
 
 
 def _json(path):
@@ -443,6 +448,8 @@ class RevealRequest(BaseModel):
 @app.post('/api/evaluation/reveal')
 def reveal(req: RevealRequest):
     """The only route that reads Hospital B labels: explicit phrase, named requester, logged."""
+    if READ_ONLY:
+        raise HTTPException(403, 'This deployment is read-only; the reveal is done from the research environment')
     try:
         result, entry = evaluation_v3.reveal(req.requested_by, req.confirm)
     except (PermissionError, ValueError) as e:

@@ -47,10 +47,13 @@ python -m venv .venv
 
 The `data/` folder (PhysioNet files, processed splits, saved models) must be present; it is not in Git.
 
+To host the website separately (e.g. on Vercel), see `docs/REDESIGN_REPORT.md`, section 6.
+
 ## The screens
 
 | Screen | Question it answers | State |
 |---|---|---|
+| Home | What is TRUSTPORT AI, how does it work, what did it find? | 3D hero, key findings live from the API |
 | Mission control | Where is the investigation, and what is the evidence for each stage? | 8 stages with evidence |
 | Patient | What did the model see and say, hour by hour, for one patient? | V3 frozen; sets at ICU hour 6 only |
 | Fingerprint | How does Hospital B differ before anyone sees its outcomes? | Outcomes hidden; 20 warnings sealed |
@@ -62,7 +65,7 @@ The `data/` folder (PhysioNet files, processed splits, saved models) must be pre
 
 | Time | Click | Say |
 |---|---|---|
-| 0:00 | Mission control, then **Inspect a patient**, patient **A-07** | "A frozen sepsis model. A risk score alone does not tell us whether its uncertainty can be trusted." Toggle the prediction set between class-conditional (**{Sepsis}**) and standard (**empty set**): the standard method fails for a rare outcome. |
+| 0:00 | Home (3D hero, key findings), then **Patient**, patient **A-07** | "A frozen sepsis model. A risk score alone does not tell us whether its uncertainty can be trusted." Toggle the prediction set between class-conditional (**{Sepsis}**) and standard (**empty set**): the standard method fails for a rare outcome. |
 | 0:25 | **Fingerprint** | "Before looking at any outcome: features alone tell the hospitals apart (AUROC 0.998), mostly through what they record, not who they treat. 20 warnings were sealed with a hash first." |
 | 0:55 | **Autopsy** | "Then a named, logged reveal. Overall coverage looks fine at 96%, but sepsis-patient coverage fell from 87% to 66%. Case mix does not explain it; whether lab-testing patterns do is not estimable, so we do not draw a number." |
 | 1:25 | **Digital twin**, preset **Reduced lactate testing**, then **Little overlap** | "Here we know the truth. The estimator lands near it with good overlap, sometimes misattributes, and refuses when overlap is poor, just as it did on the real data." |
