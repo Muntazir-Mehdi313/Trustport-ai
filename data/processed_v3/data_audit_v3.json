@@ -1,0 +1,121 @@
+{
+  "status": "complete",
+  "protocol_version": 3,
+  "created_utc": "2026-11-24T10:15:53.698928+00:00",
+  "source": "PhysioNet/Computing in Cardiology Challenge 2019 A and B",
+  "primary_hour": 6,
+  "modeling_hours": [
+    6,
+    12,
+    18,
+    24,
+    30,
+    36,
+    42,
+    48
+  ],
+  "seed": 2026,
+  "split_fractions": {
+    "train": 0.55,
+    "validation": 0.15,
+    "probability_calibration": 0.1,
+    "conformal_calibration": 0.1,
+    "source_test": 0.1
+  },
+  "hospital_a": {
+    "raw_files": 20336,
+    "eligible_primary_patients": 19853,
+    "ever_positive_patients": 1749,
+    "primary_positive_patients": 380
+  },
+  "hospital_b": {
+    "raw_files": 20000,
+    "eligible_primary_patients": 19941,
+    "ever_positive_patients": 1137,
+    "primary_positive_patients": 326
+  },
+  "splits": {
+    "train": {
+      "patients": 10919,
+      "primary_positives": 209,
+      "primary_negatives": 10710
+    },
+    "validation": {
+      "patients": 2978,
+      "primary_positives": 57,
+      "primary_negatives": 2921
+    },
+    "probability_calibration": {
+      "patients": 1986,
+      "primary_positives": 38,
+      "primary_negatives": 1948
+    },
+    "conformal_calibration": {
+      "patients": 1985,
+      "primary_positives": 38,
+      "primary_negatives": 1947
+    },
+    "source_test": {
+      "patients": 1985,
+      "primary_positives": 38,
+      "primary_negatives": 1947
+    }
+  },
+  "written_row_counts": {
+    "A_conformal_calibration_primary": {
+      "rows": 1985,
+      "positive_rows": 38
+    },
+    "A_validation_multi": {
+      "rows": 17107,
+      "positive_rows": 213
+    },
+    "A_validation_primary": {
+      "rows": 2978,
+      "positive_rows": 57
+    },
+    "A_train_multi": {
+      "rows": 62146,
+      "positive_rows": 929
+    },
+    "A_train_primary": {
+      "rows": 10919,
+      "positive_rows": 209
+    },
+    "A_source_test_primary": {
+      "rows": 1985,
+      "positive_rows": 38
+    },
+    "A_probability_calibration_primary": {
+      "rows": 1986,
+      "positive_rows": 38
+    },
+    "B_multi": {
+      "rows": 109422,
+      "positive_rows": 1028
+    },
+    "B_primary": {
+      "rows": 19941,
+      "positive_rows": 326
+    }
+  },
+  "excluded_patient_files": {
+    "A": 483,
+    "B": 59
+  },
+  "estimated_post_onset_modeling_rows_AUDIT_ONLY": {
+    "A": 517,
+    "B": 288
+  },
+  "warnings": [
+    "Only research use; not clinically validated.",
+    "V3 does not exclude rows using future sepsis onset, avoiding V2 retrospective selection filter.",
+    "Official shifted positive label persists after onset: later positive training rows can be post-onset. This is NOT exclusively a first-warning cohort.",
+    "One fixed-hour prediction per patient is used for primary source and target evaluation.",
+    "Hospital B labels never enter model training or model selection.",
+    "No imputation, calibration, scaling, thresholding, or model training here.",
+    "V1 source-test findings have already been inspected. These new splits are NOT an independent untouched external test.",
+    "Check positive cases per calibration/test split before claiming class-specific coverage.",
+    "Do not publish patient-level CSV data or their Git history."
+  ]
+}
