@@ -26,6 +26,8 @@ import passport_v3
 import twin_v3
 from v3_adapter import MEASURED, METADATA, PRIMARY_HOUR, ROOT, load_v3, read_hourly
 
+from backend.demo_patients import synthetic_patients
+
 RUNS = ROOT / 'data' / 'model_runs'
 API_VERSION = '0.8.0'
 
@@ -34,7 +36,7 @@ app = FastAPI(title='TRUSTPORT AI', version=API_VERSION,
 # A frontend hosted elsewhere (e.g. Vercel) is allowed by listing its origin(s), comma-separated.
 EXTRA_ORIGINS = [o.strip() for o in os.environ.get('TRUSTPORT_CORS_ORIGINS', '').split(',') if o.strip()]
 # Public deployments set TRUSTPORT_READ_ONLY=1 so visitors cannot append to the permanent reveal log.
-READ_ONLY = os.environ.get('TRUSTPORT_READ_ONLY', '') == '1'
+READ_ONLY = os.environ.get('TRUSTPORT_READ_ONLY', '') == '1' or os.environ.get('VERCEL') == '1'
 app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173', 'http://127.0.0.1:5173', *EXTRA_ORIGINS],
                    allow_methods=['GET', 'POST'], allow_headers=['Content-Type'])
 
@@ -140,6 +142,9 @@ def demo_patients() -> dict[str, dict]:
     Only patients with >= 8 ICU hours (past the hour-6 landmark). Hour-6-positive A records are
     all short (8-14 h): PhysioNet truncates sepsis stays soon after onset.
     """
+    # Public deployments never open real patient records.
+    if os.environ.get('VERCEL') == '1' or os.environ.get('TRUSTPORT_SYNTHETIC_DEMO') == '1' or READ_ONLY:
+        return synthetic_patients()
     manifest = pd.read_csv(ROOT / 'data/processed_v3/A_split_manifest.csv')
     test = manifest[manifest.split == 'source_test'].sample(frac=1, random_state=2026)
     b_ids = pd.read_csv(ROOT / 'data/processed_v3/B_primary_BLINDED.csv', usecols=['patient_id'])
@@ -172,6 +177,8 @@ def _patient(key: str) -> tuple[str, pd.DataFrame]:
     p = demo_patients().get(key)
     if p is None:
         raise HTTPException(404, f'Unknown demo patient {key!r}')
+    if p.get('synthetic'):
+        return p['hospital'], p['hourly'].copy()
     return p['hospital'], read_hourly(p['path'])  # read_hourly drops SepsisLabel
 
 
@@ -210,10 +217,13 @@ def conformal():
 def patients():
     out = []
     for key, p in demo_patients().items():
-        hours = sum(1 for _ in p['path'].open()) - 1
+        synthetic = bool(p.get('synthetic'))
+        hours = len(p['hourly']) if synthetic else sum(1 for _ in p['path'].open()) - 1
         out.append({'key': key, 'hospital': p['hospital'], 'icu_hours': hours,
-                    'outcomes': 'HIDDEN', 'source': 'held-out A source test' if p['hospital'] == 'A'
-                    else 'Hospital B (target cohort)'})
+                    'synthetic': synthetic,
+                    'outcomes': 'NOT_GENERATED' if synthetic else 'HIDDEN',
+                    'source': 'Synthetic scenario (not a hospital record)' if synthetic else
+                    ('held-out A source test' if p['hospital'] == 'A' else 'Hospital B (target cohort)')})
     return out
 
 
@@ -221,6 +231,7 @@ def patients():
 def replay(key: str, model_id: str = 'v3'):
     _require_v3(model_id)
     hospital, hourly = _patient(key)
+    synthetic = bool(demo_patients()[key].get('synthetic'))
     scores = load_v3().replay(hourly)
     rows = hourly.to_dict('records')
     for s, r in zip(scores, rows):
@@ -229,7 +240,8 @@ def replay(key: str, model_id: str = 'v3'):
             'target_definition': METADATA['target_definition'],
             'validated_landmark_hour': PRIMARY_HOUR,
             'context': {'age': _clean(float(rows[0]['Age'])), 'gender': _clean(float(rows[0]['Gender']))},
-            'outcomes': 'HIDDEN', 'hours': scores}
+            'synthetic': synthetic, 'source': 'Synthetic scenario (not a hospital record)' if synthetic else 'Research patient replay',
+            'outcomes': 'NOT_GENERATED' if synthetic else 'HIDDEN', 'hours': scores}
 
 
 class PredictRequest(BaseModel):
