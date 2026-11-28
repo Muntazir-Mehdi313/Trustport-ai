@@ -69,6 +69,48 @@ const tag = (key, text) => {
 const evidence = (title, body, open = false) => `
   <details class="evidence"${open ? ' open' : ''}><summary>${icon('chev', 'ico chev')}${esc(title)}</summary><div class="evidence__body">${body}</div></details>`;
 const kv = (pairs, code = false) => `<dl class="kv${code ? ' kv--code' : ''}">${pairs.filter(([, v]) => v != null && v !== '').map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const downloads = new Map();
+const downloadBtn = (name, data, label = 'Download research JSON') => {
+  const id = `dl${downloads.size + 1}`; downloads.set(id, { name, data });
+  return `<button type="button" class="btn btn--sm" data-download="${id}">${icon('download')}${label}</button>`;
+};
+// Level 2: full technical evidence (paths, hashes, versions, raw data), collapsed by default, with a JSON download.
+const techEvidence = (body, name, data) => `
+  <details class="evidence evidence--tech"><summary>${icon('chev', 'ico chev')}View full technical evidence</summary>
+    <div class="evidence__body">${body}${data ? `<div class="actions" style="margin-top:4px">${downloadBtn(name, data)}</div>` : ''}</div></details>`;
+// Long tables show the first `keep` rows (order unchanged) with a "Show all" toggle and a full JSON download.
+function longTable(head, rows, { name, data, keep = 5, label = 'rows' } = {}) {
+  const fold = rows.length > keep + 1;
+  const body = rows.map((r, i) => (fold && i >= keep ? r.replace('<tr', '<tr data-extra') : r)).join('');
+  return `<div class="table-wrap"><table class="table table--stack${fold ? ' is-collapsed' : ''}">${head}<tbody>${body}</tbody></table></div>
+    <div class="table-more"><span data-count>${fold ? `Showing ${keep} of ${rows.length} ${label}` : `All ${rows.length} ${label}`}</span>
+      <span class="actions" style="margin:0">${fold ? `<button type="button" class="btn btn--sm" data-toggle-rows data-keep="${keep}" data-total="${rows.length}" data-label="${label}" aria-expanded="false">Show all ${rows.length}</button>` : ''}${data ? downloadBtn(name, data, 'Download full results (JSON)') : ''}</span></div>`;
+}
+const openAndScroll = (d) => { if (!d) return; d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); d.querySelector('summary')?.focus({ preventScroll: true }); };
+document.addEventListener('click', (e) => {
+  const dl = e.target.closest('[data-download]');
+  if (dl) {
+    const x = downloads.get(dl.dataset.download); if (!x) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(x.data, null, 2)], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `trustport_${x.name}.json` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return;
+  }
+  const tg = e.target.closest('[data-toggle-rows]');
+  if (tg) {
+    const more = tg.closest('.table-more'), table = more.previousElementSibling.querySelector('table');
+    const open = !table.classList.toggle('is-collapsed'), { keep, total, label } = tg.dataset;
+    tg.setAttribute('aria-expanded', String(open)); tg.textContent = open ? 'Show fewer' : `Show all ${total}`;
+    more.querySelector('[data-count]').textContent = open ? `Showing all ${total} ${label}` : `Showing ${keep} of ${total} ${label}`;
+    return;
+  }
+  const st = e.target.closest('[data-open-stage]');
+  if (st) return openAndScroll(document.getElementById(`stage-${st.dataset.openStage}`));
+  const te = e.target.closest('[data-open-tech]');
+  if (te) return openAndScroll(document.querySelector(`#${te.dataset.openTech} details`));
+  const home = e.target.closest('.wordmark');
+  if (home && ['', '#', '#/'].includes(location.hash)) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
 const bullets = (items) => `<ul class="bullets">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
 const pageHead = ({ title, tags = '', lead, why }) => `
   <header class="page-head">
@@ -138,10 +180,10 @@ const charts = new Map();
 let chartObs = null;
 const chart = (fn) => { const id = `ch${charts.size + 1}`; charts.set(id, fn); return `<div class="chart" data-chart="${id}"></div>`; };
 function mountCharts(root = main) {
-  chartObs ||= new ResizeObserver((entries) => entries.forEach(({ target: el }) => {
+  chartObs ||= new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach(({ target: el }) => {
     const w = Math.floor(el.clientWidth), fn = charts.get(el.dataset.chart);
     if (fn && w > 0 && Number(el.dataset.w) !== w) { el.dataset.w = w; el.innerHTML = fn(w); }
-  }));
+  })));
   root.querySelectorAll('[data-chart]').forEach((el) => chartObs.observe(el));
 }
 const labelCol = (W, max) => Math.min(max, Math.round(W * 0.34));
@@ -315,7 +357,7 @@ async function home(anchor) {
       </div>
     </section>`;
   startHero();
-  if (anchor) document.getElementById(anchor)?.scrollIntoView();
+  if (anchor) document.getElementById(anchor)?.scrollIntoView({ behavior: 'instant' });
   homeFindings();
 }
 
@@ -328,7 +370,7 @@ async function homeFindings() {
   if (ev.state === 'REVEALED') {
     const cc = ev.methods.class_conditional, SB = cc.b.by_true_class.Sepsis, SA = cc.a_source_test.by_true_class.Sepsis;
     cards.push(`<article class="card finding"><span class="kpi__label">Sepsis patients covered at Hospital B</span>
-      <p class="finding__value" style="color:var(--color-bad)">${pct(SB.coverage)}</p>
+      <p class="finding__value" style="color:var(--color-bad-text)">${pct(SB.coverage)}</p>
       <p>The model's uncertainty sets were built to include the true outcome for 90% of patients. At Hospital A they caught ${pct(SA.coverage)} of sepsis patients; at Hospital B, far fewer.</p>
       <p class="n">${int(SB.n)} Hospital B sepsis patients, ${int(SA.n)} at Hospital A</p><a class="link-arrow" href="#/autopsy">See the evaluation${icon('arrow')}</a></article>`);
     cards.push(`<article class="card finding"><span class="kpi__label">Overall coverage at Hospital B</span>
@@ -372,9 +414,9 @@ async function mission() {
     return `<li><details class="stage">
       <summary><span class="stage__n">${s.stage}</span><span class="stage__title"><strong>${esc(s.title)}</strong><span>${esc(s.question)}</span></span>${stageTag(s)}${icon('chev', 'ico chev')}</summary>
       <div class="stage__body">
-        ${e ? `<p>${esc(e.text)}${e.n ? `. Based on ${int(e.n)} patients` : ''}${e.ci95 ? `, 95% interval ${pct(e.ci95[0])} to ${pct(e.ci95[1])}` : ''}.</p>` : '<p>No evidence yet. This stage stays empty until it has real results.</p>'}
+        ${e ? `<p>${esc(e.text)}.</p>${e.n || e.ci95 ? `<dl class="metrics">${e.n ? `<div><dt>Patients</dt><dd>${int(e.n)}</dd></div>` : ''}${e.ci95 ? `<div><dt>95% confidence interval</dt><dd>${pct(e.ci95[0])} to ${pct(e.ci95[1])}</dd></div>` : ''}</dl>` : ''}` : '<p>No evidence yet. This stage stays empty until it has real results.</p>'}
         ${s.route ? `<a class="link-arrow" href="${esc(s.route)}">Open the evidence${icon('arrow')}</a>` : ''}
-        ${e?.source ? evidence('Technical evidence', kv([['Source', `<code>${esc(e.source)}</code>`]])) : ''}
+        ${e?.source ? techEvidence(kv([['Source', `<code>${esc(e.source)}</code>`]]), `stage_${s.stage}`, s) : ''}
       </div></details></li>`;
   }).join('');
   const v3 = models.find((m) => m.model_id === 'v3'), others = models.filter((m) => m.model_id !== 'v3');
@@ -385,7 +427,45 @@ async function mission() {
         <td data-k="Value" class="num">${x.value == null ? 'not computed' : x.value.toFixed(3)}${x.ci95 ? `<span class="sub">${x.ci95[0].toFixed(3)} to ${x.ci95[1].toFixed(3)}</span>` : ''}</td>
         <td data-k="n" class="num">${int(x.n)}</td></tr>`).join('')}</tbody></table></div>
     ${m.warnings?.length ? `<p class="strong">Limitations</p>${bullets(m.warnings)}` : ''}
-    ${kv([['Version', `<code>${esc(m.model_version)}</code>`], ['Sources', `<code>${esc([...new Set(m.metrics.map((x) => x.source).filter(Boolean))].join(', '))}</code>`]])}`;
+    ${techEvidence(kv([['Version', `<code>${esc(m.model_version)}</code>`], ['Sources', `<code>${esc([...new Set(m.metrics.map((x) => x.source).filter(Boolean))].join(', '))}</code>`]]), `model_${m.model_id}`, m)}`;
+
+  // Uncertainty sets as a dashboard: Level 1 summary, graph, then the evidence actions.
+  const covDash = cc ? (() => {
+    const t = conformal.target_coverage, diff = cc.coverage - t;
+    const st = cc.ci95[1] < t ? ['bad', 'Below target'] : cc.coverage >= t ? ['good', 'Meets target'] : ['caution', 'Slightly below target'];
+    const graph = (W) => {
+      const H = 100, L = 10, R = 10, lo = 0.8, hi = 1, y = 52, out = [];
+      const x = (v) => L + ((Math.min(Math.max(v, lo), hi) - lo) / (hi - lo)) * (W - L - R);
+      [0.8, 0.85, 0.9, 0.95, 1].forEach((v) => out.push(`<line class="c-grid" x1="${x(v)}" x2="${x(v)}" y1="26" y2="78"/>`,
+        `<text x="${x(v)}" y="96" text-anchor="${v === 0.8 ? 'start' : v === 1 ? 'end' : 'middle'}">${pct(v, 0)}</text>`));
+      out.push(`<rect class="c-ci-band" x="${x(cc.ci95[0])}" y="${y - 10}" width="${x(cc.ci95[1]) - x(cc.ci95[0])}" height="20" rx="10"><title>95% interval ${pct(cc.ci95[0])} to ${pct(cc.ci95[1])}</title></rect>`,
+        `<line class="c-target" x1="${x(t)}" x2="${x(t)}" y1="18" y2="82"/>`, `<text class="c-target-label" x="${x(t) + 6}" y="16">Target ${pct(t, 0)}</text>`,
+        `<circle class="c-${st[0]}" cx="${x(cc.coverage)}" cy="${y}" r="8" stroke="var(--color-surface)" stroke-width="3"><title>Measured ${pct(cc.coverage)}</title></circle>`,
+        `<text class="c-val" x="${x(cc.coverage)}" y="${y - 16}" text-anchor="end">${pct(cc.coverage)}</text>`);
+      return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Measured coverage ${pct(cc.coverage)}, 95% interval ${pct(cc.ci95[0])} to ${pct(cc.ci95[1])}, target ${pct(t, 0)}">${out.join('')}</svg>`;
+    };
+    const m = (k, v, cls = '') => `<div><dt>${k}</dt><dd${cls ? ` class="is-${cls}"` : ''}>${v}</dd></div>`;
+    return `<section class="card section" aria-labelledby="cov-h" id="uncertainty">
+      <div class="card__head"><div><h2 id="cov-h">Uncertainty sets at Hospital A</h2><p>How often the model's prediction set contains the true outcome, on held-out patients it never saw.</p></div>${tag(st[0], st[1])}</div>
+      <div class="cov-split">
+        <dl class="metrics">
+          ${m('Measured coverage', pct(cc.coverage), st[0])}${m('Target coverage', pct(t))}
+          ${m('Difference from target', `${diff < 0 ? '−' : '+'}${Math.abs(diff * 100).toFixed(1)} percentage points`)}
+          ${m('Patients evaluated', int(cc.n))}${m('95% confidence interval', `${pct(cc.ci95[0])} to ${pct(cc.ci95[1])}`)}
+          ${m('Evaluation cohort', 'Hospital A source test')}${m('Evaluation status', st[1], st[0])}
+        </dl>
+        <div>${chart(graph)}
+          <ul class="legend" style="margin-top:8px"><li><span class="sw sw--${st[0]}" style="border-radius:50%"></span>Measured coverage</li><li><span class="sw sw--a" style="opacity:.4"></span>95% confidence interval</li><li><span class="sw sw--target"></span>Target</li></ul></div>
+      </div>
+      <p style="margin-top:16px">The model's uncertainty sets contained the true outcome for ${pct(cc.coverage)} of the evaluated patients, ${cc.coverage < t ? 'below' : 'at or above'} the intended ${pct(t, 0)} target.</p>
+      <div class="actions"><button type="button" class="btn btn--sm" data-open-stage="2">Open detailed evidence</button>
+        <button type="button" class="btn btn--sm" data-open-tech="cov-tech">View full technical evidence</button>${downloadBtn('uncertainty_sets', conformal)}</div>
+      <div id="cov-tech" style="margin-top:12px">${techEvidence(kv([['Cohort', esc(conformal.evaluation_cohort.cohort)], ['Patients', `${int(cc.n)}, ${int(conformal.evaluation_cohort.positives)} with sepsis`],
+        ['Calibrated on', `${int(conformal.calibration.n)} other Hospital A patients (${int(conformal.calibration.positives)} with sepsis)`], ['Method', 'Class-conditional split conformal, alpha 0.10, ICU hour 6'],
+        ['Score', esc(conformal.score)], ['Calibration file', `<code>${esc(conformal.calibration.file)}</code>, hash <code>${esc(conformal.calibration.sha256_16)}</code>`],
+        ['Source', '<code>results/conformal_v3.json</code>'], ['Created', fmtDate(conformal.created_at, true)]]))}</div>
+    </section>`;
+  })() : '';
 
   page(`
     ${pageHead({ title: 'Mission control', lead: 'The research question, where the investigation stands, and the evidence behind every stage.', why: 'A model that is trusted at one hospital is often deployed at another without checking. This is that check, done in a fixed order.' })}
@@ -404,6 +484,7 @@ async function mission() {
       ${revealedOk ? `<div class="card kpi"><span class="kpi__label">Sepsis patients covered at Hospital B</span><span class="kpi__value kpi__value--bad">${pct(SB.coverage)}</span><span class="kpi__note">${int(SB.covered)} of ${int(SB.n)}, 95% interval ${pct(SB.ci95[0])} to ${pct(SB.ci95[1])}.</span></div>` : ''}
       <div class="card kpi"><span class="kpi__label">Patients studied</span><span class="kpi__value">${int(cohorts.hospitals.reduce((t, h) => t + h.eligible_patients, 0))}</span><span class="kpi__note">Eligible at ICU hour ${esc(cohorts.primary_hour)} across both hospitals.</span></div>
     </div>
+    ${covDash}
 
     <div class="grid-main section">
       <section aria-labelledby="stages-h">
@@ -421,14 +502,6 @@ async function mission() {
             </div>`).join('')}</div>
           <p class="small muted" style="margin-top:12px">Public PhysioNet Challenge 2019 cohorts. Patients eligible at ICU hour ${esc(cohorts.primary_hour)}.</p>
         </section>
-        ${cc ? `<section class="card" aria-labelledby="cov-h">
-          <div class="card__head"><h2 id="cov-h">Uncertainty-set coverage</h2>${tag('real')}</div>
-          <p class="small">How often the model's prediction set contains the true outcome at Hospital A, on patients it never saw.</p>
-          <p class="risk" style="margin-top:12px">${pct(cc.coverage)}</p>
-          ${meter([{ k: 'a', v: cc.coverage, name: 'Hospital A' }], cc.ci95, conformal.target_coverage, 0.8, 1)}
-          <p class="small muted" style="margin-top:10px">${cc.ci95[1] < conformal.target_coverage ? 'Slightly below the 90% target; reported as measured, not adjusted.' : 'The 95% interval includes the 90% target.'}</p>
-          <div style="margin-top:12px">${evidence('Technical evidence', kv([['Cohort', esc(conformal.evaluation_cohort.cohort)], ['Patients', `${int(cc.n)}, ${int(conformal.evaluation_cohort.positives)} with sepsis`], ['95% interval', `${pct(cc.ci95[0])} to ${pct(cc.ci95[1])}`], ['Calibrated on', `${int(conformal.calibration.n)} other Hospital A patients`], ['Method', 'Class-conditional split conformal, alpha 0.10'], ['Source', '<code>results/conformal_v3.json</code>']]))}</div>
-        </section>` : ''}
       </div>
     </div>
 
@@ -491,7 +564,7 @@ async function patient(key, params) {
       </dl>
     </div>
     <div class="grid-main">
-      <section class="card" aria-labelledby="replay-h">
+      <section class="card" aria-labelledby="replay-h" data-h="${rp.hospital.toLowerCase()}">
         <div class="card__head"><h2 id="replay-h">Risk and measurements over the ICU stay</h2></div>
         <ul class="legend" style="margin-bottom:12px">
           <li><span class="sw sw--risk"></span>Estimated sepsis risk</li>
@@ -509,16 +582,16 @@ async function patient(key, params) {
       </section>
       <div class="stack" id="side" aria-live="polite"></div>
     </div>
-    <div class="section">${evidence('Technical evidence', kv([
+    <div class="section">${techEvidence(kv([
       ['Predicts', esc(rp.target_definition)], ['Model', 'V3, frozen; no retraining or tuning in this platform'],
       ['Validated hour', `ICU hour ${L}; other hours are replay only and carry no validated metrics`],
       ['Prediction sets', `Split conformal, alpha 0.10, calibrated on ${int(v3.conformal?.calibration?.n)} other Hospital A patients at hour ${L}`],
-      ['Patient source', esc(meta.source)], ['Outcome', 'Never sent to this page']]))}</div>
+      ['Patient source', esc(meta.source)], ['Outcome', 'Never sent to this page']]), `patient_${key}_replay`, rp)}</div>
     ${nextUp('#/fingerprint', 'Fingerprint', 'Now compare the two hospitals as a whole, before anyone sees Hospital B outcomes.')}`);
   document.getElementById('hour').addEventListener('input', (e) => setHour(Number(e.target.value)));
   document.getElementById('prev').addEventListener('click', () => setHour(replayState.idx - 1));
   document.getElementById('next').addEventListener('click', () => setHour(replayState.idx + 1));
-  new ResizeObserver(() => drawChart()).observe(document.getElementById('chart'));
+  new ResizeObserver(() => requestAnimationFrame(drawChart)).observe(document.getElementById('chart'));
   setHour(idx0);
 }
 
@@ -559,7 +632,7 @@ function drawSide() {
       <span class="kpi__label">Estimated sepsis risk</span>
       <p class="risk">${pct(x.risk_calibrated, 2)}</p>
       <p class="small muted" style="margin-top:6px">The model's calibrated probability, using only data recorded up to this hour.</p>
-      ${evidence('Technical evidence', kv([['Uncalibrated score', x.risk_raw.toFixed(3)], ['Calibration', 'Platt (logistic) on a separate Hospital A split']]))}
+      ${techEvidence(kv([['Uncalibrated score', x.risk_raw.toFixed(3)], ['Calibration', 'Platt (logistic) on a separate Hospital A split'], ['ICU hour', String(x.landmark_hour)]]), `patient_${s.key}_hour_${x.landmark_hour}`, x)}
     </section>
     <section class="card" aria-labelledby="set-h">
       <div class="card__head"><h2 id="set-h">Prediction set</h2>
@@ -576,10 +649,8 @@ function drawSide() {
         : '<p class="small muted">Nothing was recorded this hour. The model carries forward the last known values.</p>'}
       <p class="small muted" style="margin-top:12px">Which tests were done reflects testing patterns, not why a clinician ordered them.</p>
     </section>
-    <section class="card card--flat" aria-labelledby="why-h">
-      <div class="card__head" style="margin-bottom:6px"><h2 id="why-h" class="h3" style="font-size:var(--text-lg)">Why this output?</h2>${tag('pending', 'Not available')}</div>
-      <p class="small muted">No validated explanation method has been run, so no explanation is shown rather than an unreliable one.</p>
-    </section>`;
+    <div class="note">${icon('info')}<div class="stack stack--s" style="flex:1"><p><strong>Explanation not available.</strong> No validated explanation method has been run for this model.</p>
+      ${evidence('Why no explanation is shown', '<p>Methods that attribute a prediction to individual measurements have not been validated for this model and setting. An unvalidated explanation could mislead, so none is shown and none is generated.</p>')}</div></div>`;
   document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { s.method = b.dataset.m; setHour(s.idx); }));
   document.getElementById('go-landmark')?.addEventListener('click', () => {
     setHour(s.rp.hours.findIndex((h) => h.landmark_hour === L));
@@ -723,13 +794,13 @@ async function fingerprint() {
           const rows = ws.filter((w) => w.severity !== 'warning' && w.id.startsWith(pre));
           return rows.length ? `<div style="margin-top:12px">${evidence(`${rows.length} ${kind} cautions`, `<ol class="ledger">${rows.map(ledgerRow).join('')}</ol>`)}</div>` : '';
         }).join('')}
-        <div style="margin-top:12px">${evidence('Technical evidence', kv([['Ledger entry', String(entry.entry_id)], ['Recorded', fmtDate(entry.recorded_at, true)], ['Content hash', `<code>${esc(entry.content_sha256)}</code>`], ['Model', `<code>${esc(entry.model_version)}</code>`], ['Outcome labels read', 'none'], ['Hospital A reference', `${int(A.n)} patients (${esc(A.name)})`], ['Hospital B', `${int(B.n)} patients`], ['Reweighting overlap', `effective ${Math.round(ov.ess)} of ${int(ov.n_a)} Hospital A patients`], ['Source', '<code>results/fingerprint_v3.json</code>, <code>results/warning_ledger.json</code>']]))}</div>
+        <div style="margin-top:12px">${techEvidence(kv([['Ledger entry', String(entry.entry_id)], ['Recorded', fmtDate(entry.recorded_at, true)], ['Content hash', `<code>${esc(entry.content_sha256)}</code>`], ['Model', `<code>${esc(entry.model_version)}</code>`], ['Outcome labels read', 'none'], ['Hospital A reference', `${int(A.n)} patients (${esc(A.name)})`], ['Hospital B', `${int(B.n)} patients`], ['Reweighting overlap', `effective ${Math.round(ov.ess)} of ${int(ov.n_a)} Hospital A patients`], ['Source', '<code>results/fingerprint_v3.json</code>, <code>results/warning_ledger.json</code>']]), 'fingerprint_and_warning_ledger', { fingerprint: f, warning_ledger_entry: entry })}</div>
       </section>
       <section class="card" aria-labelledby="sub-h">
         <div class="card__head"><div><h2 id="sub-h">Subgroups</h2><p>Share of each hospital in each group. Groups under 10 patients are suppressed.</p></div></div>
-        <div class="table-wrap"><table class="table table--stack"><thead><tr><th>Group</th><th class="num">A</th><th class="num">B</th><th class="num">B "both" answers</th></tr></thead>
-          <tbody>${f.subgroups.map((g) => `<tr><td>${esc(g.dimension)}: ${esc(g.level)}</td><td data-k="Share of A" class="num">${pct(g.a_share, 0)}</td><td data-k="Share of B" class="num">${pct(g.b_share, 0)}</td>
-            <td data-k="B both outcomes" class="num">${g.b_both_rate == null ? 'suppressed' : pct(g.b_both_rate, 0)}</td></tr>`).join('')}</tbody></table></div>
+        ${longTable('<thead><tr><th>Group</th><th class="num">Share of Hospital A</th><th class="num">Share of Hospital B</th><th class="num">B "both outcomes" answers</th></tr></thead>',
+          f.subgroups.map((g) => `<tr><td>${esc(g.dimension)}: ${esc(g.level)}</td><td data-k="Share of A" class="num">${pct(g.a_share, 0)}</td><td data-k="Share of B" class="num">${pct(g.b_share, 0)}</td>
+            <td data-k="B both outcomes" class="num">${g.b_both_rate == null ? 'suppressed' : pct(g.b_both_rate, 0)}</td></tr>`), { name: 'fingerprint_subgroups', data: f.subgroups, label: 'groups' })}
       </section>
     </div>
     ${nextUp('#/autopsy', 'Autopsy', 'Reveal Hospital B outcomes in a logged step and measure whether coverage held.')}`);
@@ -754,7 +825,7 @@ function gate(ev) {
         ${L ? `<p class="small">${L.warnings} warnings were sealed on ${fmtDate(L.recorded_at)}. <a href="#/fingerprint">Read them first</a>.</p>` : '<p class="small">Run the blind fingerprint first. A reveal is refused until warnings are recorded.</p>'}
         <h3 style="margin-top:16px">What revealing does</h3>
         <ol class="numbered" style="margin-top:8px">${ev.what_happens.map((w) => `<li>${esc(w)}</li>`).join('')}</ol>
-        ${L ? `<div style="margin-top:12px">${evidence('Technical evidence', kv([['Ledger entry', String(L.entry_id)], ['Content hash', `<code>${esc(L.content_sha256)}</code>`]]))}</div>` : ''}
+        ${L ? `<div style="margin-top:12px">${techEvidence(kv([['Ledger entry', String(L.entry_id)], ['Content hash', `<code>${esc(L.content_sha256)}</code>`]]), 'sealed_warning_ledger', L)}</div>` : ''}
       </section>
       <section class="card" aria-labelledby="rev-h">
         <div class="card__head"><h2 id="rev-h">Reveal Hospital B outcomes</h2></div>
@@ -795,7 +866,7 @@ function revealed(ev, fpr, au) {
     <div class="grid-main">
       <section class="card" aria-labelledby="bcov-h">
         <div class="card__head"><h2 id="bcov-h">Sepsis patients covered at Hospital B</h2>${tag('revealed')}</div>
-        <p class="risk" style="font-size:4rem;color:var(--color-bad)">${pct(SB.coverage)}</p>
+        <p class="risk" style="font-size:4rem;color:var(--color-bad-text)">${pct(SB.coverage)}</p>
         <p class="lead" style="margin-top:8px">against ${pct(SA.coverage)} at Hospital A and a 90% target: a fall of <strong>${pp(SB.coverage - SA.coverage).replace('−', '')}</strong>.</p>
         <div style="margin-top:16px">${meter([{ k: 'a', v: SA.coverage, name: 'Hospital A' }, { k: 'b', v: SB.coverage, name: 'Hospital B' }], SB.ci95, ev.target_coverage)}</div>
         <ul class="legend" style="margin-top:10px"><li><span class="sw sw--b"></span>Hospital B (shaded: 95% interval ${pct(SB.ci95[0], 0)} to ${pct(SB.ci95[1], 0)})</li><li><span class="sw sw--a"></span>Hospital A</li><li><span class="sw sw--target"></span>90% target</li></ul>
@@ -814,9 +885,9 @@ function revealed(ev, fpr, au) {
       ${kv([['Model', 'Frozen V3 baseline'], ['Prediction method', 'Class-conditional prediction sets'], ['Target coverage', pct(ev.target_coverage, 0)],
         ['Evaluation environment', `Hospital B, ${int(ev.cohort.n)} patients, ${int(ev.cohort.positives)} with sepsis`], ['Evaluation date', fmtDate(last.revealed_at)],
         ['Revealed by', esc(last.requested_by)], ['Refit on Hospital B', 'Nothing. Hospital A thresholds were used unchanged.']])}
-      <div style="margin-top:12px">${evidence('Technical evidence', kv([['Model version', `<code>${esc(ev.model_version)}</code>`], ['Thresholds', `<code>${esc(ev.frozen.thresholds_from)}</code>, hash <code>${esc(ev.frozen.conformal_sha256_16)}</code>`],
+      <div style="margin-top:12px">${techEvidence(kv([['Model version', `<code>${esc(ev.model_version)}</code>`], ['Thresholds', `<code>${esc(ev.frozen.thresholds_from)}</code>, hash <code>${esc(ev.frozen.conformal_sha256_16)}</code>`],
         ['Outcome file', `<code>${esc(ev.label_source.file)}</code>, hash <code>${esc(ev.label_source.sha256_16)}</code>`], ['Follows ledger entry', `${ev.follows_ledger_entry.entry_id}, hash <code>${esc(ev.follows_ledger_entry.content_sha256.slice(0, 16))}</code>`],
-        ['Revealed at', fmtDate(ev.revealed_at, true)], ['Results', '<code>results/evaluation_b_v3.json</code>']]))}</div>
+        ['Revealed at', fmtDate(ev.revealed_at, true)], ['Results', '<code>results/evaluation_b_v3.json</code>']]), 'hospital_b_evaluation', ev)}</div>
     </section>
 
     <div class="stack section">
@@ -844,20 +915,22 @@ function revealed(ev, fpr, au) {
       </section>
     </div>
 
-    <div class="section">${evidence('Coverage by subgroup at Hospital B', `<div class="table-wrap"><table class="table table--stack"><thead><tr><th>Group</th><th class="num">Patients</th><th class="num">Coverage</th><th class="num">Sepsis patients</th><th class="num">Sepsis covered</th></tr></thead>
-      <tbody>${ev.subgroups.map((g) => g.suppressed ? `<tr><td>${esc(g.dimension)}: ${esc(g.level)}</td><td colspan="4" class="muted">suppressed, under 10 patients</td></tr>` : `<tr>
+    <section class="card section" aria-labelledby="bsub-h">
+      <div class="card__head"><div><h2 id="bsub-h">Coverage by subgroup at Hospital B</h2><p>All patients and sepsis patients covered in each group, with 95% intervals. Groups under 10 patients, or under 10 sepsis patients, are suppressed.</p></div></div>
+      ${longTable('<thead><tr><th>Group</th><th class="num">Patients</th><th class="num">Coverage</th><th class="num">Sepsis patients</th><th class="num">Sepsis covered</th></tr></thead>',
+      ev.subgroups.map((g) => g.suppressed ? `<tr><td>${esc(g.dimension)}: ${esc(g.level)}</td><td colspan="4" class="muted">suppressed, under 10 patients</td></tr>` : `<tr>
         <td>${esc(g.dimension)}: ${esc(g.level)}</td><td data-k="Patients" class="num">${int(g.n)}</td>
         <td data-k="Coverage" class="num">${pct(g.coverage)}<span class="sub">${pct(g.ci95[0], 0)} to ${pct(g.ci95[1], 0)}</span></td>
         <td data-k="Sepsis patients" class="num">${g.sepsis_n == null ? 'under 10' : int(g.sepsis_n)}</td>
-        <td data-k="Sepsis covered" class="num">${g.sepsis_coverage == null ? 'suppressed' : `${pct(g.sepsis_coverage, 0)}<span class="sub">${pct(g.sepsis_ci95[0], 0)} to ${pct(g.sepsis_ci95[1], 0)}</span>`}</td></tr>`).join('')}</tbody></table></div>
-      <p class="muted">Groups under 10 patients, or under 10 sepsis patients, are suppressed.</p>`)}</div>
+        <td data-k="Sepsis covered" class="num">${g.sepsis_coverage == null ? 'suppressed' : `${pct(g.sepsis_coverage, 0)}<span class="sub">${pct(g.sepsis_ci95[0], 0)} to ${pct(g.sepsis_ci95[1], 0)}</span>`}</td></tr>`), { name: 'hospital_b_subgroup_coverage', data: ev.subgroups, label: 'groups' })}
+    </section>
 
     ${autopsySection(au, fpr)}
 
     <section class="card section" aria-labelledby="log-h">
       <div class="card__head"><div><h2 id="log-h">Reveal log</h2><p>Permanent and append-only. ${log.length} ${log.length === 1 ? 'reveal' : 'reveals'} so far.</p></div></div>
-      <ol class="ledger">${log.map((r) => `<li>${tag('b', `Reveal ${r.reveal_id}`)}<div><p><strong>${esc(r.requested_by)}</strong> on ${fmtDate(r.revealed_at, true)}</p><p class="meta">After warning ledger entry ${r.follows_ledger_entry.entry_id} was sealed.</p></div></li>`).join('')}</ol>
-      <div style="margin-top:12px">${evidence('Technical evidence', log.map((r) => kv([['Reveal', String(r.reveal_id)], ['Results hash', `<code>${esc(r.results_sha256)}</code>`], ['Thresholds hash', `<code>${esc(r.conformal_sha256_16)}</code>`], ['Outcome file hash', `<code>${esc(r.label_source.sha256_16)}</code>`]])).join(''))}</div>
+      <ol class="ledger">${log.map((r) => `<li>${tag('b', 'Logged reveal')}<div><p><strong>${esc(r.requested_by)}</strong> on ${fmtDate(r.revealed_at, true)}</p><p class="meta">After the outcome-blind warnings were sealed.</p></div></li>`).join('')}</ol>
+      <div style="margin-top:12px">${techEvidence(log.map((r) => kv([['Reveal', String(r.reveal_id)], ['Results hash', `<code>${esc(r.results_sha256)}</code>`], ['Thresholds hash', `<code>${esc(r.conformal_sha256_16)}</code>`], ['Outcome file hash', `<code>${esc(r.label_source.sha256_16)}</code>`], ['After ledger entry', String(r.follows_ledger_entry.entry_id)]])).join(''), 'reveal_log', log)}</div>
     </section>
     ${nextUp('#/twin', 'Digital twin', 'Test the autopsy method itself in synthetic hospitals where the true cause is known.')}`);
 }
@@ -899,8 +972,8 @@ function autopsySection(au, fpr) {
         { name: 'Unexplained (residual)', value: om.estimable.residual ? om.average.residual : null, ci: om.ci95.residual }], Math.max(0.2, Math.abs(om.change) * 1.5), W))}`)}
       ${evidence('Overlap checks (fixed before the analysis ran)', `<div class="table-wrap"><table class="table table--stack"><thead><tr><th>Reweighting on</th><th class="num">All patients</th><th class="num">Sepsis patients</th><th class="num">B outside A's range</th></tr></thead><tbody>${gates}</tbody></table></div>
         <p>Effective Hospital A patients left after reweighting. A part passes with at least ${pct(au.gates.min_ess_fraction, 0)} of the patients and at least ${au.gates.min_ess} effective patients (${au.gates.min_ess_sepsis} for sepsis), with at most ${pct(au.gates.max_b_outside_support, 0)} of Hospital B outside Hospital A's range.</p>`)}
-      ${evidence('Method, assumptions and changes after the first run', `<p>Hospital A's held-out patients are reweighted to resemble Hospital B on patient mix, on testing patterns, and on both, in both orders. Intervals come from ${au.n_boot} patient bootstrap draws. This is attribution under assumptions, not causal proof.</p>${bullets([...au.warnings, ...(au.post_hoc || [])])}
-        ${kv([['Model version', `<code>${esc(au.model_version)}</code>`], ['Run', fmtDate(au.created_at, true)], ['Source', '<code>results/autopsy_v3.json</code>']])}`)}
+      ${evidence('Method, assumptions and changes after the first run', `<p>Hospital A's held-out patients are reweighted to resemble Hospital B on patient mix, on testing patterns, and on both, in both orders. Intervals come from ${au.n_boot} patient bootstrap draws. This is attribution under assumptions, not causal proof.</p>${bullets([...au.warnings, ...(au.post_hoc || [])])}`)}
+      ${techEvidence(kv([['Model version', `<code>${esc(au.model_version)}</code>`], ['Bootstrap draws', String(au.n_boot)], ['Run', fmtDate(au.created_at, true)], ['Source', '<code>results/autopsy_v3.json</code>']]), 'coverage_autopsy', au)}
     </div>
   </section>`;
 }
@@ -927,7 +1000,7 @@ async function twin(params) {
   twinState = { setup, knobs, seed };
   page(`
     ${pageHead({ title: 'Digital twin', tags: tag('synth'), lead: 'Two made-up hospitals, S and T, where we choose what changes. Because the true cause is known, the autopsy method can be graded against the right answer.', why: 'On real data the cause of a coverage drop is unknown. A method should first prove it can find a cause we planted on purpose, and refuse when it cannot.' })}
-    <div class="note note--synth">${icon('flask')}<p><strong>Synthetic simulation.</strong> No real patient record is used. Every number on this page is simulated and is never mixed with the real Hospital A and B results.</p></div>
+    <div class="note note--synth">${icon('flask')}<p><strong>Synthetic simulation — no real patient records are used.</strong></p></div>
     <div class="grid-main section" style="margin-top:24px">
       <section class="card card--synth" aria-labelledby="twin-res-h" id="twin-results" aria-live="polite"><div class="skel" style="--h:22rem"></div></section>
       <section class="card" aria-labelledby="ctl-h">
@@ -945,9 +1018,10 @@ async function twin(params) {
         </div>
       </section>
     </div>
-    <div class="section">${evidence('Simulation methodology', `<p>Each world simulates 200,000 patients to compute the true coverage change and its true parts. The autopsy method then sees only a 6,000-patient sample per hospital, exactly as it would with real data, and its estimates are compared with the truth.</p>
+    <div class="section stack stack--s">${evidence('Research methodology', `<p>Every number on this page is simulated and is never mixed with the real Hospital A and B results. Each world simulates 200,000 patients to compute the true coverage change and its true parts. The autopsy method then sees only a 6,000-patient sample per hospital, exactly as it would with real data, and its estimates are compared with the truth.</p>
       ${bullets(['The risk model here is a synthetic model, not V3.', 'Prediction sets: class-conditional, alpha 0.10, calibrated at Hospital S.', 'The same overlap checks as the real autopsy decide when an estimate is allowed.', 'Presets were graded against the known truth in the project tests.'])}
-      ${kv([['Code', '<code>twin_v3.py</code>'], ['Tests', '<code>test_twin_v3.py</code>']])}`)}</div>
+`)}
+      ${techEvidence(kv([['Code', '<code>twin_v3.py</code>'], ['Tests', '<code>test_twin_v3.py</code>'], ['Simulated patients per world (truth)', '200,000'], ['Sample per hospital (estimator)', '6,000']]), 'twin_setup', setup)}</div>
     ${nextUp('#/passport', 'Passport', 'See which repairs restore coverage on held-out patients, and the full safety record.')}`);
   document.querySelectorAll('.slider').forEach((el) => el.addEventListener('input', () => {
     twinState.knobs[el.dataset.k] = Number(el.value);
@@ -1003,14 +1077,14 @@ function twinResult(r) {
     <span class="kpi__label">Sepsis patients covered, Hospital S to Hospital T</span>
     <p class="risk" style="color:var(--color-synth)">${pct(o.cov_s)} to ${pct(o.cov_t)}</p>
     <p class="small muted" style="margin-top:6px">True change ${pp(o.change)}. The estimator sees a sample with ${int(r.sample.sepsis_s)} and ${int(r.sample.sepsis_t)} sepsis patients.</p>
-    <ul class="legend" style="margin-top:16px"><li><span class="sw sw--est"></span>Estimate from the sample</li><li><span class="sw sw--truth"></span>Known truth</li></ul>
-    ${chart((W) => zeroBars(parts.map(([name, k, t, est]) => ({ name, value: ok(k) ? est : null, value2: t, label: ok(k) ? `${pp(est)} (truth ${pp(t)})` : `truth ${pp(t)}` })), max, W, 140))}
+    <ul class="legend" style="margin-top:16px"><li><span class="sw sw--syn"></span>Estimate from the sample</li><li><span class="sw sw--truth"></span>Known truth</li></ul>
+    ${chart((W) => zeroBars(parts.map(([name, k, t, est]) => ({ name, cls: 'c-syn', value: ok(k) ? est : null, value2: t, label: ok(k) ? `${pp(est)} (truth ${pp(t)})` : `truth ${pp(t)}` })), max, W, 140))}
     <div class="note ${fails.length ? 'note--caution' : 'note--synth'}" style="margin-top:16px">${icon(fails.length ? 'alert' : 'check')}<p>${fails.length
       ? `The overlap checks refuse here: ${esc(fails[0])}. The truth exists, but the method is not allowed to claim it, just as it refused on the real data.`
       : `Differences from the truth within about ±${(r.noise_2se * 100).toFixed(0)} pts are sampling noise at this sample size.`}</p></div>
     <div style="margin-top:12px">${evidence('All numbers', `<div class="table-wrap"><table class="table table--stack"><thead><tr><th>Part</th><th class="num">Truth</th><th class="num">Estimate</th><th class="num">Error</th></tr></thead><tbody>
       ${parts.map(([name, k, t, est]) => `<tr><td>${name}</td><td data-k="Truth" class="num">${pp(t)}</td><td data-k="Estimate" class="num">${ok(k) ? pp(est) : 'not estimable'}</td><td data-k="Error" class="num">${k === 'change' || !ok(k) ? '' : pp(est - t)}</td></tr>`).join('')}
-      </tbody></table></div><p>Truth from ${int(o.n)} simulated patients per world.</p>`)}</div>`;
+      </tbody></table></div><p>Truth from ${int(o.n)} simulated patients per world.</p><div class="actions" style="margin:0">${downloadBtn('twin_scenario', r, 'Download this scenario (JSON)')}</div>`)}</div>`;
 }
 
 // ================================================================ PASSPORT (repairs + safety record)
@@ -1029,6 +1103,8 @@ async function passportScreen() {
   };
   const ok = rp.state === 'MEASURED';
   const fb = ok ? rp.methods.mondrian_labs?.fallback : null;
+  const lr = ok ? rp.methods.local_recalibration : null;
+  const CHECK = { PASSED: ['good', 'Passed'], MEASURED: ['primary', 'Measured'], SYNTHETIC: ['synth', 'Synthetic'] };
   const runRows = ok ? order.filter((k) => rp.methods[k].run) : [];
   const covChart = (W) => {
     const L = labelCol(W, 290), R = 60, rowH = 40, top = 22, H = top + runRows.length * rowH + 4, x = (v) => L + v * (W - L - R), out = [];
@@ -1036,7 +1112,7 @@ async function passportScreen() {
     runRows.forEach((k, i) => {
       const s = rp.methods[k].eval.by_true_class.Sepsis, y = top + i * rowH + rowH / 2;
       out.push(`<text class="c-label" x="0" y="${y + 4}">${esc(NAME[k])}</text>`,
-        `<rect class="${k === 'class_conditional' ? 'c-truth' : rp.methods[k].fallback ? 'c-hist-b' : 'c-est'}" x="${x(0)}" y="${y - 9}" width="${x(s.coverage) - x(0)}" height="18" rx="4"/>`,
+        `<rect class="${k === 'class_conditional' ? 'c-truth' : rp.methods[k].fallback ? 'c-caution' : rp.methods[k].vs_current?.improves ? 'c-good' : 'c-bad'}" x="${x(0)}" y="${y - 9}" width="${x(s.coverage) - x(0)}" height="18" rx="4"/>`,
         `<line stroke="var(--color-ink)" stroke-width="1.5" x1="${x(s.ci95[0])}" x2="${x(s.ci95[1])}" y1="${y}" y2="${y}"/>`,
         `<text class="c-val" x="${W}" y="${y + 4}" text-anchor="end">${pct(s.coverage, 0)}</text>`);
     });
@@ -1057,41 +1133,51 @@ async function passportScreen() {
   page(`
     ${pageHead({ title: 'Repair and safety passport', tags: ok ? tag('revealed') : tag('pending'), lead: 'Can coverage be restored at Hospital B, and what is the complete record of what was tested?', why: 'A failure is only useful if it comes with evidence of what fixes it, what that fix costs, and what is still unknown.' })}
     ${ok ? `
+    <div class="kpis" style="margin-bottom:24px">
+      <div class="card kpi"><span class="kpi__label">Current method, sepsis patients covered</span><span class="kpi__value kpi__value--bad">${pct(rp.methods.class_conditional.eval.by_true_class.Sepsis.coverage)}</span><span class="kpi__note">Held-out Hospital B, target 90%. ${int(rp.split.evaluation_sepsis)} sepsis patients.</span></div>
+      ${lr?.run ? `<div class="card kpi"><span class="kpi__label">Best repair: recalibrate with Hospital B</span><span class="kpi__value kpi__value--good">${pp(lr.vs_current.gain)}</span><span class="kpi__note">95% interval ${pp(lr.vs_current.ci95[0])} to ${pp(lr.vs_current.ci95[1])}, on held-out patients.</span></div>
+      <div class="card kpi"><span class="kpi__label">Cost of that repair</span><span class="kpi__value">${pct(lr.eval.state_rates['{Both}'], 0)}</span><span class="kpi__note">of its answers say "both outcomes possible".</span></div>` : ''}
+      <div class="card kpi"><span class="kpi__label">Safety checks completed</span><span class="kpi__value">${pj.stages.length - pj.not_run.length} of ${pj.stages.length}</span><span class="kpi__note">Each check is listed below with its result.</span></div>
+    </div>
     <section class="card" aria-labelledby="rep-h">
-      <div class="card__head"><div><h2 id="rep-h">Repairs, graded on held-out Hospital B patients</h2><p>${int(rp.split.evaluation_n)} patients, ${int(rp.split.evaluation_sepsis)} with sepsis, never used to fit anything. Bars show sepsis coverage; the dashed line is the 90% target.</p></div></div>
+      <div class="card__head"><div><h2 id="rep-h">Repairs, graded on held-out Hospital B patients</h2><p>${int(rp.split.evaluation_n)} patients, ${int(rp.split.evaluation_sepsis)} with sepsis, never used to fit anything. Bars show sepsis coverage with 95% intervals.</p></div></div>
       ${chart(covChart)}
+      <ul class="legend" style="margin-top:8px"><li><span class="sw sw--truth"></span>Current baseline</li><li><span class="sw sw--good"></span>Improves on held-out data</li><li><span class="sw sw--caution"></span>Improvement not trusted</li><li><span class="sw sw--bad"></span>No improvement</li><li><span class="sw sw--target"></span>90% target</li></ul>
       <div class="table-wrap" style="margin-top:16px"><table class="table table--stack"><thead><tr><th>Repair</th><th class="num">Sepsis covered</th><th class="num">All covered</th><th class="num">"Both" answers</th><th class="num">Gain vs current</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>
     </section>
     <div class="grid-2 section">
       <div class="note note--caution">${icon('info')}<div><p><strong>What the repairs cost.</strong> Coverage comes back mainly by answering "both outcomes possible" for most patients. Recalibration also needs labelled Hospital B patients first; this test used ${int(rp.split.adaptation_n)}, ${int(rp.split.adaptation_sepsis)} of them with sepsis.</p></div></div>
       ${fb ? `<div class="note note--caution">${icon('alert')}<div><p><strong>Why the lab-group repair is not trusted.</strong> ${pct(fb.eval_sepsis_share_in_fallback, 0)} of its sepsis patients sit in groups where Hospital A had too few sepsis patients to set a threshold, so sepsis is always included there. In the one properly calibrated group it covers ${pct(fb.calibrated_groups_coverage.mondrian, 0)} of sepsis patients against ${pct(fb.calibrated_groups_coverage.class_conditional, 0)} for the current method.</p></div></div>` : ''}
     </div>
-    <div class="section">${evidence('Technical evidence', kv([['Model version', `<code>${esc(rp.model_version)}</code>`], ['Metric', 'Coverage at alpha 0.10, ICU hour 6'], ['Held-out split', `fixed seed; ${int(rp.split.adaptation_n)} adaptation and ${int(rp.split.evaluation_n)} evaluation patients`], ['Run', fmtDate(rp.created_at, true)], ['Source', '<code>results/repairs_v3.json</code>']]))}</div>`
+    <div class="section">${techEvidence(kv([['Model version', `<code>${esc(rp.model_version)}</code>`], ['Metric', 'Coverage at alpha 0.10, ICU hour 6'], ['Held-out split', `fixed seed; ${int(rp.split.adaptation_n)} adaptation and ${int(rp.split.evaluation_n)} evaluation patients`], ['Run', fmtDate(rp.created_at, true)], ['Source', '<code>results/repairs_v3.json</code>']]), 'repair_comparison', rp)}</div>`
     : `<div class="note note--hidden">${icon('lock')}<p>${esc(rp.note || 'Repairs are graded on Hospital B outcomes and are not available yet.')}</p></div>`}
 
     <section class="section" aria-labelledby="pp-h">
-      <div class="section__head"><h2 id="pp-h">AI safety passport</h2><p>Built ${fmtDate(pj.generated_at)}. Every number traces to a result file with its hash.</p></div>
+      <div class="section__head"><h2 id="pp-h">AI safety passport</h2><p>A reviewable record of what was tested, what changed and what is still unknown.</p></div>
       <div class="grid-main">
         <section class="card" aria-labelledby="found-h">
-          <div class="card__head"><h3 id="found-h">What we found</h3>${pj.not_run.length ? tag('pending', `${pj.not_run.length} stages not run`) : tag('measured', 'All stages complete')}</div>
+          <div class="card__head"><h3 id="found-h">Key conclusions</h3>${pj.not_run.length ? tag('pending', `${pj.not_run.length} checks not run`) : tag('measured', 'All checks complete')}</div>
           <ol class="numbered" style="font-size:var(--text-md)">${pj.conclusions.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
         </section>
         <div class="stack">
+          <section class="card" aria-labelledby="chk-h">
+            <div class="card__head"><h3 id="chk-h">Safety checks</h3></div>
+            <ul class="checks">${pj.stages.map((s) => { const [tone, label] = CHECK[s.state] || ['caution', s.state.toLowerCase()]; return `<li><span>${esc(s.stage)}</span>${tag(tone, label)}</li>`; }).join('')}
+              ${pj.not_run.map((s) => `<li><span>${esc(typeof s === 'string' ? s : s.stage || JSON.stringify(s))}</span>${tag('caution', 'Not run')}</li>`).join('')}</ul>
+          </section>
           <section class="card" aria-labelledby="exp-h">
             <div class="card__head"><h3 id="exp-h">Export the passport</h3></div>
             <div class="presets"><a class="btn btn--primary" href="${apiUrl('/api/passport?format=pdf')}" download>${icon('download')}Download PDF</a>
               <a class="btn" href="${apiUrl('/api/passport?format=json')}" download="trustport_safety_passport.json">Download JSON</a></div>
           </section>
-          <section class="card" aria-labelledby="risk-h">
-            <div class="card__head"><h3 id="risk-h">Unresolved risks</h3></div>
-            ${bullets(pj.unresolved_risks)}
-          </section>
         </div>
       </div>
-      <div class="stack stack--s" style="margin-top:16px">
-        ${evidence('Limitations', `${bullets(pj.limitations)}<p class="strong">${esc(pj.research_only)}</p>`)}
-        ${evidence('Provenance: result files and hashes', kv([['Passport version', esc(pj.passport_version)], ['Built', fmtDate(pj.generated_at, true)], ...Object.entries(pj.provenance.files).map(([f, h]) => [f, `<code>${esc(h.slice(0, 24))}</code>`])], true))}
+      <div class="grid-2" style="margin-top:24px">
+        <section class="card" aria-labelledby="risk-h"><div class="card__head"><h3 id="risk-h">Unresolved risks</h3></div>${bullets(pj.unresolved_risks)}</section>
+        <section class="card" aria-labelledby="lim-h"><div class="card__head"><h3 id="lim-h">Limitations</h3></div>${bullets(pj.limitations)}<p class="small strong" style="margin-top:12px">${esc(pj.research_only)}</p></section>
       </div>
+      <div style="margin-top:16px">${techEvidence(kv([['Passport version', esc(pj.passport_version)], ['Built', fmtDate(pj.generated_at, true)], ['Model', `<code>${esc(pj.model.version || pj.model.id)}</code>`],
+        ...Object.entries(pj.provenance.files).map(([f, h]) => [f, `<code>${esc(h.slice(0, 24))}</code>`])], true), 'safety_passport', pj)}</div>
     </section>
     ${nextUp('#/mission', 'Mission control', 'Return to the overview of the whole investigation.')}`);
 }
@@ -1107,7 +1193,7 @@ async function pending(name) {
 
 // ================================================================ router
 function route() {
-  cache.clear(); charts.clear();  // each screen loads fresh state, so a reveal elsewhere shows up without a reload
+  cache.clear(); charts.clear(); downloads.clear();  // each screen loads fresh state, so a reveal elsewhere shows up without a reload
   const [path, query = ''] = location.hash.replace(/^#/, '').split('?');
   const parts = path.split('/').filter(Boolean);
   const params = new URLSearchParams(query);
@@ -1115,7 +1201,7 @@ function route() {
   document.querySelectorAll('[data-nav]').forEach((a) => {
     if (a.dataset.nav === screen) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: 'instant' });  // also cancels a smooth scroll still running from the last page
   if (screen === 'mission') return mission();
   if (screen === 'patient') return patient(parts[1] ? decodeURIComponent(parts[1]) : null, params);
   if (screen === 'fingerprint') return fingerprint();
