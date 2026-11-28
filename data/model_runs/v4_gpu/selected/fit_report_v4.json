@@ -1,0 +1,29 @@
+{
+  "chosen_experiment": {
+    "auprc": 0.05041481763418455,
+    "auroc": 0.7027345547469386,
+    "brier_raw_uncalibrated": 0.023193557708227206,
+    "experiment": "all_features__multi",
+    "feature_count": 237,
+    "feature_group": "all_features",
+    "n": 10919,
+    "positive": 209,
+    "training_cohort": "multi"
+  },
+  "selected_by": "OOF AUPRC within A_train patients",
+  "validation_development_only": {
+    "auprc": 0.08143582366016659,
+    "auroc": 0.7551187108476429,
+    "brier_raw_uncalibrated": 0.022739864678037975,
+    "n": 2978,
+    "positive": 57
+  },
+  "warnings": [
+    "No source test or Hospital B was used",
+    "Validation had been viewed in prior V1/V3 cycles",
+    "This is NOT a fresh independent evaluation",
+    "V4 scores are uncalibrated; do not deploy clinically",
+    "CV search winner is subject to model-selection optimism",
+    "Multi-hour mode includes some post-onset rows"
+  ]
+}

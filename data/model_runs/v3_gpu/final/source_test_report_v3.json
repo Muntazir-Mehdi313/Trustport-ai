@@ -1,0 +1,60 @@
+{
+  "n_calibration": 1986,
+  "n_calibration_positive": 38,
+  "selected_model": "xgb_d4_eta005_w10_leaf10",
+  "selection": "validation primary-hour AUPRC",
+  "source_test_calibrated": {
+    "auprc": 0.05502873695332385,
+    "auroc": 0.7157975833265753,
+    "brier": 0.018559025072308836,
+    "logloss": 0.08933971509123026,
+    "n": 1985,
+    "positives": 38,
+    "prevalence": 0.019143576826196475
+  },
+  "source_test_raw": {
+    "auprc": 0.05502873695332385,
+    "auroc": 0.7157975833265753,
+    "brier": 0.07691868971837677,
+    "logloss": 0.2703169397803869,
+    "n": 1985,
+    "positives": 38,
+    "prevalence": 0.019143576826196475
+  },
+  "validation_operating_points_NOT_CLINICAL_THRESHOLDS": {
+    "10": {
+      "false_alarms_per_100": 9.637340496977837,
+      "fn": 38,
+      "fp": 287,
+      "precision": 0.06209150326797386,
+      "recall": 0.3333333333333333,
+      "threshold": 0.04044787958264351,
+      "tp": 19
+    },
+    "20": {
+      "false_alarms_per_100": 19.173942243116187,
+      "fn": 30,
+      "fp": 571,
+      "precision": 0.0451505016722408,
+      "recall": 0.47368421052631576,
+      "threshold": 0.026456618681550026,
+      "tp": 27
+    },
+    "5": {
+      "false_alarms_per_100": 4.902619207521827,
+      "fn": 43,
+      "fp": 146,
+      "precision": 0.0875,
+      "recall": 0.24561403508771928,
+      "threshold": 0.05549990385770798,
+      "tp": 14
+    }
+  },
+  "warnings": [
+    "Research only; never use clinically",
+    "V3 multi-hour training may include post-onset positive rows",
+    "V1 source test was previously examined: NOT a fresh untouched test",
+    "Small number of positive patients in calibration and primary test",
+    "Hospital B excluded from fitting and selection; conformal calibration not consumed"
+  ]
+}

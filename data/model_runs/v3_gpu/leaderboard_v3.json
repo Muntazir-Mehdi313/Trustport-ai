@@ -1,0 +1,274 @@
+{
+  "complete": 11,
+  "ranking": [
+    {
+      "best_rounds": 500,
+      "id": "xgb_d4_eta005_w10_leaf10",
+      "kind": "xgb",
+      "model_file": "trials\\xgb_d4_eta005_w10_leaf10\\best.json",
+      "params": {
+        "colsample_bytree": 0.85,
+        "depth": 4,
+        "eta": 0.05,
+        "id": "xgb_d4_eta005_w10_leaf10",
+        "kind": "xgb",
+        "min_child_weight": 10,
+        "rounds": 500,
+        "subsample": 0.8,
+        "weight": 10
+      },
+      "validation": {
+        "auprc": 0.08757692729249175,
+        "auroc": 0.7437130999357346,
+        "brier": 0.07258784361569391,
+        "logloss": 0.26027562881067245,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "best_rounds": 600,
+      "id": "xgb_d3_eta003_w1_leaf5",
+      "kind": "xgb",
+      "model_file": "trials\\xgb_d3_eta003_w1_leaf5\\best.json",
+      "params": {
+        "colsample_bytree": 0.85,
+        "depth": 3,
+        "eta": 0.03,
+        "id": "xgb_d3_eta003_w1_leaf5",
+        "kind": "xgb",
+        "min_child_weight": 5,
+        "rounds": 600,
+        "subsample": 0.85,
+        "weight": 1
+      },
+      "validation": {
+        "auprc": 0.0832264357061465,
+        "auroc": 0.7570346612851883,
+        "brier": 0.022535341355715974,
+        "logloss": 0.1071364067621499,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "best_rounds": 650,
+      "id": "xgb_d4_eta003_w1_leaf10",
+      "kind": "xgb",
+      "model_file": "trials\\xgb_d4_eta003_w1_leaf10\\best.json",
+      "params": {
+        "colsample_bytree": 0.85,
+        "depth": 4,
+        "eta": 0.03,
+        "id": "xgb_d4_eta003_w1_leaf10",
+        "kind": "xgb",
+        "min_child_weight": 10,
+        "rounds": 650,
+        "subsample": 0.8,
+        "weight": 1
+      },
+      "validation": {
+        "auprc": 0.08254692192719884,
+        "auroc": 0.7659957837078145,
+        "brier": 0.022259101801518102,
+        "logloss": 0.10470307705621743,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "best_rounds": 450,
+      "id": "xgb_d2_eta005_w1_leaf5",
+      "kind": "xgb",
+      "model_file": "trials\\xgb_d2_eta005_w1_leaf5\\best.json",
+      "params": {
+        "colsample_bytree": 0.85,
+        "depth": 2,
+        "eta": 0.05,
+        "id": "xgb_d2_eta005_w1_leaf5",
+        "kind": "xgb",
+        "min_child_weight": 5,
+        "rounds": 450,
+        "subsample": 0.9,
+        "weight": 1
+      },
+      "validation": {
+        "auprc": 0.07837468778224747,
+        "auroc": 0.7549265151924658,
+        "brier": 0.023071684976950457,
+        "logloss": 0.1098769746880091,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "best_rounds": 550,
+      "id": "xgb_d4_eta003_w5_leaf10",
+      "kind": "xgb",
+      "model_file": "trials\\xgb_d4_eta003_w5_leaf10\\best.json",
+      "params": {
+        "colsample_bytree": 0.85,
+        "depth": 4,
+        "eta": 0.03,
+        "id": "xgb_d4_eta003_w5_leaf10",
+        "kind": "xgb",
+        "min_child_weight": 10,
+        "rounds": 650,
+        "subsample": 0.8,
+        "weight": 5
+      },
+      "validation": {
+        "auprc": 0.07740654391670931,
+        "auroc": 0.7418512045262077,
+        "brier": 0.05307129830181376,
+        "logloss": 0.20995726108620222,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "best_rounds": 400,
+      "id": "xgb_d3_eta005_w10_leaf10",
+      "kind": "xgb",
+      "model_file": "trials\\xgb_d3_eta005_w10_leaf10\\best.json",
+      "params": {
+        "colsample_bytree": 0.85,
+        "depth": 3,
+        "eta": 0.05,
+        "id": "xgb_d3_eta005_w10_leaf10",
+        "kind": "xgb",
+        "min_child_weight": 10,
+        "rounds": 500,
+        "subsample": 0.85,
+        "weight": 10
+      },
+      "validation": {
+        "auprc": 0.07644534346293798,
+        "auroc": 0.7486741502849901,
+        "brier": 0.10543261605308496,
+        "logloss": 0.3522379638201976,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "best_rounds": 250,
+      "id": "xgb_d3_eta003_w5_leaf5",
+      "kind": "xgb",
+      "model_file": "trials\\xgb_d3_eta003_w5_leaf5\\best.json",
+      "params": {
+        "colsample_bytree": 0.85,
+        "depth": 3,
+        "eta": 0.03,
+        "id": "xgb_d3_eta003_w5_leaf5",
+        "kind": "xgb",
+        "min_child_weight": 5,
+        "rounds": 600,
+        "subsample": 0.85,
+        "weight": 5
+      },
+      "validation": {
+        "auprc": 0.07569529131878867,
+        "auroc": 0.7520796170501571,
+        "brier": 0.06553169815930018,
+        "logloss": 0.25616682786670336,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "best_rounds": 400,
+      "id": "xgb_d2_eta005_w5_leaf5",
+      "kind": "xgb",
+      "model_file": "trials\\xgb_d2_eta005_w5_leaf5\\best.json",
+      "params": {
+        "colsample_bytree": 0.85,
+        "depth": 2,
+        "eta": 0.05,
+        "id": "xgb_d2_eta005_w5_leaf5",
+        "kind": "xgb",
+        "min_child_weight": 5,
+        "rounds": 450,
+        "subsample": 0.9,
+        "weight": 5
+      },
+      "validation": {
+        "auprc": 0.0734054959454185,
+        "auroc": 0.7585421959554827,
+        "brier": 0.06945348613461809,
+        "logloss": 0.26317191972859877,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "id": "lr_c01_w1",
+      "kind": "lr",
+      "model_file": "trials\\lr_c01_w1\\model.joblib",
+      "params": {
+        "C": 0.1,
+        "id": "lr_c01_w1",
+        "kind": "lr",
+        "weight": 1
+      },
+      "validation": {
+        "auprc": 0.06533851002415417,
+        "auroc": 0.7309981561229331,
+        "brier": 0.02461445835946502,
+        "logloss": 0.11624358666839796,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "id": "lr_c1_w3",
+      "kind": "lr",
+      "model_file": "trials\\lr_c1_w3\\model.joblib",
+      "params": {
+        "C": 1.0,
+        "id": "lr_c1_w3",
+        "kind": "lr",
+        "weight": 3
+      },
+      "validation": {
+        "auprc": 0.06528472737685205,
+        "auroc": 0.7301152573319639,
+        "brier": 0.05368896125981288,
+        "logloss": 0.21341046091269167,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    },
+    {
+      "id": "lr_c01_w10",
+      "kind": "lr",
+      "model_file": "trials\\lr_c01_w10\\model.joblib",
+      "params": {
+        "C": 0.1,
+        "id": "lr_c01_w10",
+        "kind": "lr",
+        "weight": 10
+      },
+      "validation": {
+        "auprc": 0.06379170952103082,
+        "auroc": 0.7268779617650767,
+        "brier": 0.1512876601795039,
+        "logloss": 0.47421147391609836,
+        "n": 2978,
+        "positives": 57,
+        "prevalence": 0.019140362659503023
+      }
+    }
+  ],
+  "total": 11
+}
