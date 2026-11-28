@@ -1,148 +1,519 @@
 # TRUSTPORT AI
 
+### Cross-Hospital Sepsis Prediction, Uncertainty Evaluation and AI Safety
+
+**Live Website:** [https://trustport-ai-psi.vercel.app/](https://trustport-ai-psi.vercel.app/)
+
+**GitHub Repository:** [TRUSTPORT AI](https://github.com/Muntazir-Mehdi313/Trustport-ai)
+
 **Research prototype. Not for diagnosis, treatment or any patient-care decision.**
 
-TRUSTPORT asks whether a frozen sepsis model's uncertainty still holds when it moves from one hospital to
-another. It runs the V3 model (PhysioNet 2019, Hospital A), wraps it in conformal prediction sets, inspects
-Hospital B before anyone sees its outcomes, reveals those outcomes in a logged step, tries to explain and repair
-what changed, and exports an AI Safety Passport. Every number on screen comes from a saved, hashed result file or a
-live call to the frozen model.
+## Project Overview
 
-## Run it
+TRUSTPORT AI is a research-oriented artificial intelligence framework designed to investigate whether a trained sepsis prediction model remains reliable when transferred from one hospital to another.
 
-Python 3.10 or newer (3.11 tested). The model was saved with **xgboost 3.2.0**; older xgboost loads it without error
-but shifts every score, so keep the pinned versions.
+Traditional machine learning models can achieve promising results during development but lose reliability when deployed in environments with different patient populations, measurement practices and laboratory testing patterns.
 
-**macOS / Linux**
+TRUSTPORT addresses this problem through a systematic investigation of model uncertainty, distribution shift, coverage degradation, potential explanations and corrective strategies.
 
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-./run_api.sh
+The system uses a frozen XGBoost V3 model trained on Hospital A from the PhysioNet 2019 dataset. It integrates probability calibration, conformal prediction, outcome-blinded hospital fingerprinting, coverage autopsy, synthetic digital twins and an AI Safety Passport.
+
+The project does not claim to eliminate uncertainty. Instead, it makes uncertainty measurable, transparent and auditable.
+
+## Live Demonstration
+
+The complete web application is hosted on Vercel.
+
+| Module | Access |
+|---|---|
+| Homepage | [Open Homepage](https://trustport-ai-psi.vercel.app/) |
+| Mission Control | Accessible through website navigation |
+| Patient Analysis | [Open Patient Analysis](https://trustport-ai-psi.vercel.app/#/patient) |
+| Hospital Fingerprint | [Open Fingerprint](https://trustport-ai-psi.vercel.app/#/fingerprint) |
+| Coverage Autopsy | [Open Autopsy](https://trustport-ai-psi.vercel.app/#/autopsy) |
+| Digital Twin | [Open Digital Twin](https://trustport-ai-psi.vercel.app/#/twin) |
+| AI Safety Passport | [Open Passport](https://trustport-ai-psi.vercel.app/#/passport) |
+| API Documentation | [Open FastAPI Documentation](https://trustport-ai-psi.vercel.app/docs) |
+
+The public Patient module uses synthetic demonstration scenarios with live inference through the original frozen V3 model. The synthetic inputs are not real hospital records or additional clinical validation evidence.
+
+The measured research findings are derived from the original PhysioNet dataset and saved evaluation artifacts.
+
+## Problem Statement
+
+Healthcare AI models face several challenges when transferred between hospitals:
+
+- Differences in patient populations and clinical characteristics.
+- Differences in laboratory testing frequency.
+- Missing or irregularly recorded clinical measurements.
+- Changes in model discrimination and uncertainty coverage.
+- Poor reliability for rare but critical outcomes.
+- Limited transparency regarding why model performance deteriorates.
+- Lack of structured documentation for deployment safety.
+
+A model can demonstrate high overall coverage while simultaneously failing to provide adequate coverage for sepsis patients.
+
+TRUSTPORT AI investigates these limitations through an evidence-driven safety evaluation pipeline.
+
+## Project Objectives
+
+1. Develop and preserve a frozen sepsis prediction model.
+2. Generate calibrated risk probabilities and conformal prediction sets.
+3. Detect cross-hospital distribution shifts without accessing target outcomes.
+4. Record and seal warnings before outcome evaluation.
+5. Measure uncertainty coverage after a controlled outcome reveal.
+6. Investigate potential explanations for coverage degradation.
+7. Validate investigation methods using synthetic digital twins.
+8. Compare corrective strategies on held-out target patients.
+9. Generate a reproducible AI Safety Passport.
+
+## System Architecture
+
+```text
+PhysioNet 2019 Dataset
+         |
+         v
+Data Preparation and Feature Engineering
+         |
+         v
+Frozen XGBoost V3 Model
+         |
+         v
+Probability Calibration
+         |
+         v
+Conformal Prediction Sets
+         |
+         v
+Outcome-Blinded Hospital Fingerprint
+         |
+         v
+Controlled Outcome Reveal
+         |
+         v
+Coverage Autopsy
+         |
+         v
+Digital Twin and Repair Evaluation
+         |
+         v
+AI Safety Passport
+         |
+         v
+FastAPI Backend
+         |
+         v
+Interactive Web Application
 ```
 
-If `python3 --version` is older than 3.10 (Xcode's Python on a Mac is 3.9), make the environment with `uv` instead:
+## Technology Stack
 
-```bash
-uv venv --python 3.11 .venv
-uv pip install --python .venv/bin/python -r requirements.txt
-```
+| Component | Technology |
+|---|---|
+| Programming language | Python |
+| Machine learning | XGBoost |
+| Statistical analysis | NumPy, Pandas, Scikit-learn |
+| Probability calibration | Logistic calibration |
+| Uncertainty estimation | Conformal prediction |
+| Backend | FastAPI |
+| API server | Uvicorn |
+| Frontend | HTML, CSS, JavaScript |
+| Data visualization | Interactive SVG charts |
+| PDF generation | FPDF2 |
+| Version control | Git and GitHub |
+| Cloud deployment | Vercel |
 
-Then open <http://127.0.0.1:8000>. API docs are at `/docs`.
+## Application Modules
 
-On a Mac without Homebrew's `libomp`, `run_api.sh` already points xgboost at scikit-learn's bundled OpenMP. To run
-Python scripts by hand on such a Mac, first:
-
-```bash
-export DYLD_LIBRARY_PATH="$PWD/.venv/lib/python3.11/site-packages/sklearn/.dylibs"
-```
-
-**Windows (PowerShell)**
-
-```powershell
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python -m uvicorn backend.app:app --port 8000
-```
-
-The `data/` folder (PhysioNet files, processed splits, saved models) must be present; it is not in Git.
-
-To host the website separately (e.g. on Vercel), see `docs/REDESIGN_REPORT.md`, section 6.
-
-## The screens
-
-| Screen | Question it answers | State |
+| Module | Purpose | Implementation |
 |---|---|---|
-| Home | What is TRUSTPORT AI, how does it work, what did it find? | 3D hero, key findings live from the API |
-| Mission control | Where is the investigation, and what is the evidence for each stage? | 8 stages with evidence |
-| Patient | What did the model see and say, hour by hour, for one patient? | V3 frozen; sets at ICU hour 6 only |
-| Fingerprint | How does Hospital B differ before anyone sees its outcomes? | Outcomes hidden; 20 warnings sealed |
-| Autopsy | Does coverage hold at Hospital B, and why not? | Revealed once, logged; autopsy mostly not estimable |
-| Digital twin | Does the autopsy method find a cause we planted on purpose? | Synthetic only |
-| Passport | Can anything repair it, and what is the full record? | Repairs graded on held-out B; PDF and JSON export |
+| Home | Introduces TRUSTPORT AI and its research findings | Interactive 3D hero and API-driven findings |
+| Mission Control | Displays the investigation pipeline | Eight stages with supporting evidence |
+| Patient | Examines hourly measurements and model predictions | Frozen V3 inference and prediction sets at ICU hour 6 |
+| Fingerprint | Identifies cross-hospital differences before outcome access | Outcome-blinded analysis and sealed warning ledger |
+| Autopsy | Investigates uncertainty coverage degradation | Coverage decomposition with overlap gates |
+| Digital Twin | Evaluates investigation methods against known synthetic conditions | Interactive controlled simulation |
+| Passport | Documents findings, repairs and unresolved risks | PDF and JSON export |
 
-## Three-minute demo
+## Model Development
 
-| Time | Click | Say |
+TRUSTPORT includes three model development versions.
+
+| Model | Purpose | Status |
 |---|---|---|
-| 0:00 | Home (3D hero, key findings), then **Patient**, patient **A-07** | "A frozen sepsis model. A risk score alone does not tell us whether its uncertainty can be trusted." Toggle the prediction set between class-conditional (**{Sepsis}**) and standard (**empty set**): the standard method fails for a rare outcome. |
-| 0:25 | **Fingerprint** | "Before looking at any outcome: features alone tell the hospitals apart (AUROC 0.998), mostly through what they record, not who they treat. 20 warnings were sealed with a hash first." |
-| 0:55 | **Autopsy** | "Then a named, logged reveal. Overall coverage looks fine at 96%, but sepsis-patient coverage fell from 87% to 66%. Case mix does not explain it; whether lab-testing patterns do is not estimable, so we do not draw a number." |
-| 1:25 | **Digital twin**, preset **Reduced lactate testing**, then **Little overlap** | "Here we know the truth. The estimator lands near it with good overlap, sometimes misattributes, and refuses when overlap is poor, just as it did on the real data." |
-| 2:05 | **Passport**, repair table | "Recalibrating on labelled Hospital B patients restores sepsis coverage by 25 points on held-out patients, at the cost of mostly 'both outcomes' sets. The lab-group repair only looks good because tiny groups always include sepsis." |
-| 2:40 | **Download PDF** | "The passport records what was tested, what changed, and what is still unknown, with a hash for every result." |
+| V3 | Fixed ICU hour-6 sepsis prediction | Frozen and served |
+| V4 | Patient-disjoint cross-validation comparator | Experimental |
+| V5 | Incident sepsis prediction within the next six hours | Experimental |
 
-## Key results
+V3 is the model used for deployed inference.
 
-| | Hospital A | Hospital B |
-|---|---|---|
-| Sepsis patients covered (class-conditional, alpha 0.10) | 86.8% (33 of 38) | **65.6%** (214 of 326; CI 60 to 71%) |
-| All patients covered | 88.1% | 96.0% |
+V4 and V5 remain experimental. V5 addresses a different prediction target and must not be directly compared, averaged or combined with V3.
+
+The V3 model retains its original trained XGBoost parameters, feature engineering, probability calibrator and conformal prediction thresholds.
+
+No model retraining occurs during normal application operation.
+
+## Key Research Results
+
+Class-conditional conformal prediction with alpha = 0.10.
+
+| Metric | Hospital A | Hospital B |
+|---|---:|---:|
+| Sepsis patients covered | 86.8% | 65.6% |
+| Covered sepsis patients | 33 of 38 | 214 of 326 |
+| Overall coverage | 88.1% | 96.0% |
 | AUROC | 0.716 | 0.633 |
 
-Repairs on the held-out B half (156 sepsis patients): local recalibration **+25 pts** (+19 to +31), with 72% of
-sets {Both}; Mondrian by lab group +28 pts but mostly from always-include fallback cells; weighted conformal not
-run (overlap gate failed, effective sample 6).
+Hospital B sepsis coverage has a reported confidence interval of approximately 60% to 71%.
 
-## Pipeline (order matters)
+The central finding is that overall coverage can conceal substantial deterioration in minority-class coverage.
 
-| Step | Command | Reads Hospital B labels? | Writes |
-|---|---|---|---|
-| 1 Frozen model | `v3_adapter.py` (library) | no | nothing |
-| 2 Conformal sets | `python conformal_v3.py` | no | `results/conformal_v3.json` |
-| 3 Blind fingerprint | `python fingerprint_v3.py` | **no** (test proves the files are absent) | `fingerprint_v3.json`, appends `warning_ledger.json` |
-| 4 Reveal | `python evaluation_v3.py --requested-by "<name or role>" --confirm "reveal hospital b outcomes"` or the Autopsy screen | yes, logged | `evaluation_b_v3.json`, appends `reveal_log.json` |
-| 5 Autopsy | `python autopsy_v3.py` | yes, after reveal | `autopsy_v3.json` |
-| 6 Twin | live, `twin_v3.py` | synthetic only | nothing |
-| 7 Repairs | `python repair_v3.py` | yes, after reveal | `repairs_v3.json` |
-| 8 Passport | `python passport_v3.py` or `/api/passport?format=pdf` | reads result files | `passport_v3.json`, `passport_v3.pdf` |
+Although Hospital B achieved 96.0% overall coverage, coverage among sepsis patients decreased considerably.
 
-The reveal has already happened (reveal #1, "TRUSTPORT team", after warning ledger entry 2). `conformal_v3.py`
-now refuses to overwrite its thresholds, because the reveal recorded their hash. Nothing in this pipeline retrains
-the model.
+This demonstrates why aggregate performance metrics alone are insufficient for evaluating healthcare AI safety.
 
-## Tests
+## Hospital Fingerprint
+
+The fingerprint module investigates differences between Hospital A and Hospital B without accessing Hospital B outcomes during the initial investigation.
+
+Key findings include:
+
+- Hospital discrimination AUROC of 0.998.
+- Substantial differences in recorded clinical measurements.
+- Evidence of laboratory observation-pattern differences.
+- Twenty warnings sealed before outcome reveal.
+- Cryptographically hashed warning records for auditability.
+
+Laboratory observation patterns are proxies for testing practices and must not be interpreted as direct evidence of clinician intent.
+
+## Coverage Autopsy
+
+The coverage autopsy investigates whether cross-hospital coverage degradation can be attributed to identifiable factors.
+
+The investigation considers:
+
+- Patient case mix.
+- Laboratory observation patterns.
+- Residual differences.
+- Statistical overlap.
+- Effective sample size.
+
+When the available evidence does not support a reliable estimate, the system reports the component as not estimable rather than presenting an unsupported numerical conclusion.
+
+The autopsy provides attribution under assumptions, not proof of causality.
+
+## Digital Twin
+
+The Digital Twin module provides controlled synthetic environments in which the underlying conditions are known.
+
+Users can modify simulated hospital characteristics and investigate how the analytical methods respond.
+
+The module demonstrates both successful attribution and situations where inadequate overlap prevents reliable estimation.
+
+Digital Twin results are explicitly synthetic and are not additional clinical validation results.
+
+## Repair Evaluation
+
+Corrective strategies were evaluated on a held-out Hospital B subset containing 156 sepsis patients.
+
+| Strategy | Result |
+|---|---|
+| Local recalibration | Approximately 25 percentage-point improvement in sepsis coverage |
+| Local recalibration interval | +19 to +31 percentage points |
+| Both-outcome prediction sets | 72% after local recalibration |
+| Mondrian laboratory-group repair | Approximately 28 percentage-point improvement |
+| Weighted conformal prediction | Not executed because the overlap gate failed |
+| Effective sample size for weighting | Approximately 6 |
+
+The Mondrian repair improvement largely comes from small fallback groups that always include sepsis.
+
+These findings demonstrate that improved coverage can come at the expense of prediction-set informativeness.
+
+## AI Safety Passport
+
+The AI Safety Passport consolidates the investigation into an auditable research document.
+
+It records:
+
+- Model information.
+- Calibration methodology.
+- Conformal prediction results.
+- Cross-hospital findings.
+- Outcome reveal history.
+- Coverage degradation.
+- Repair evaluation.
+- Statistical limitations.
+- Unresolved risks.
+- Result-file hashes.
+
+The passport is available in PDF and JSON formats through the deployed application.
+
+## Investigation Pipeline
+
+The execution order is important for preserving the integrity of the investigation.
+
+| Step | Command or Component | Reads Hospital B Labels |
+|---|---|---|
+| 1. Frozen Model | `v3_adapter.py` | No |
+| 2. Conformal Prediction | `python conformal_v3.py` | No |
+| 3. Blind Fingerprint | `python fingerprint_v3.py` | No |
+| 4. Controlled Reveal | `python evaluation_v3.py` | Yes, logged |
+| 5. Coverage Autopsy | `python autopsy_v3.py` | Yes, after reveal |
+| 6. Digital Twin | `twin_v3.py` | Synthetic only |
+| 7. Repair Evaluation | `python repair_v3.py` | Yes, after reveal |
+| 8. Safety Passport | `python passport_v3.py` | Saved result files |
+
+The controlled outcome reveal has already been recorded as reveal number 1, requested by the TRUSTPORT team after warning ledger entry 2.
+
+The conformal prediction thresholds are protected against overwriting following the recorded reveal.
+
+## Local Installation
+
+### Prerequisites
+
+- Python 3.10 or newer.
+- Python 3.11 recommended.
+- Git.
+- Required model artifacts.
+- Original research datasets for full local research reproduction.
+
+The V3 model was saved with XGBoost 3.2.0. Older XGBoost versions may load the model while producing different scores.
+
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/Muntazir-Mehdi313/Trustport-ai.git
+
+cd Trustport-ai
+
+python -m venv .venv
+
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements.txt
+
+$env:TRUSTPORT_SYNTHETIC_DEMO = "1"
+
+$env:TRUSTPORT_READ_ONLY = "1"
+
+python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+### macOS and Linux
 
 ```bash
-for t in test_v3_adapter test_conformal_v3 test_fingerprint_v3 test_evaluation_v3 test_autopsy_v3 test_twin_v3 test_repair_v3; do python $t.py; done
+git clone https://github.com/Muntazir-Mehdi313/Trustport-ai.git
+
+cd Trustport-ai
+
+python3 -m venv .venv
+
+source .venv/bin/activate
+
+pip install -r requirements.txt
+
+export TRUSTPORT_SYNTHETIC_DEMO=1
+
+export TRUSTPORT_READ_ONLY=1
+
+python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Open the following addresses:
+
+- Website: http://127.0.0.1:8000
+- API documentation: http://127.0.0.1:8000/docs
+
+For full research reproduction, the original datasets and private research artifacts must be available locally.
+
+On macOS without Homebrew's `libomp`, the existing `run_api.sh` script supports the bundled scikit-learn OpenMP library. Manual Python execution may require the appropriate `DYLD_LIBRARY_PATH`.
+
+## Vercel Deployment
+
+TRUSTPORT AI is deployed as an integrated FastAPI and frontend application.
+
+**Production URL:** https://trustport-ai-psi.vercel.app/
+
+### Deployment Configuration
+
+| Setting | Value |
+|---|---|
+| Framework | FastAPI |
+| Root directory | Project root |
+| Application entry point | `backend.app:app` |
+| Production branch | `main` |
+| Frontend API connection | Same origin |
+| Deployment platform | Vercel |
+
+The FastAPI entry point is configured through `pyproject.toml`.
+
+```toml
+[tool.vercel]
+entrypoint = "backend.app:app"
+```
+
+### Environment Variables
+
+| Variable | Value |
+|---|---|
+| `VERCEL_SUPPORT_LARGE_FUNCTIONS` | `1` |
+| `TRUSTPORT_SYNTHETIC_DEMO` | `1` |
+| `TRUSTPORT_READ_ONLY` | `1` |
+
+The large-function variable reflects the project's existing deployment configuration.
+
+Synthetic demonstration mode removes the public Patient module's dependency on local patient records.
+
+Read-only mode prevents visitors from executing the protected Hospital B outcome reveal operation.
+
+### Deployment Challenges Resolved
+
+| Problem | Resolution |
+|---|---|
+| FastAPI entry point not detected | Explicit entry point configured in `pyproject.toml` |
+| Git commit authorization | Corrected repository commit identity |
+| Deployment bundle exceeded size limit | Adjusted Vercel deployment configuration |
+| Missing trained model files | Uploaded required model artifacts |
+| Missing Mission Control data | Added aggregate cohort audit |
+| Patient API returned HTTP 500 | Implemented deployment-safe synthetic patient scenarios |
+| Patient replay dependencies unavailable | Connected synthetic inputs to the original V3 inference adapter |
+| Frontend visualization issues | Improved timeline reliability and graph contrast |
+
+The deployment preserves the original trained models and measured research results.
+
+## API Endpoints
+
+| Endpoint | Description |
+|---|---|
+| `/api/health` | Backend and model health |
+| `/api/models` | Model information and evaluation metrics |
+| `/api/cohorts` | Aggregate hospital cohort information |
+| `/api/pipeline` | Investigation pipeline |
+| `/api/patients` | Available demonstration patients |
+| `/api/patients/A-01/replay` | Hourly patient replay |
+| `/api/predict` | V3 prediction endpoint |
+| `/api/conformal` | Conformal prediction results |
+| `/api/fingerprint` | Outcome-blinded hospital fingerprint |
+| `/api/warnings` | Warning ledger |
+| `/api/evaluation` | Outcome evaluation results |
+| `/api/autopsy` | Coverage decomposition |
+| `/api/twin` | Digital Twin configuration |
+| `/api/twin/scenario` | Synthetic scenario execution |
+| `/api/repairs` | Repair evaluation |
+| `/api/passport` | Safety Passport JSON |
+| `/api/passport?format=pdf` | Safety Passport PDF |
+
+## Three-Minute Demonstration
+
+| Time | Module | Explanation |
+|---|---|---|
+| 0:00 | Homepage | Introduce cross-hospital AI reliability and the TRUSTPORT framework. |
+| 0:15 | Patient | Demonstrate live V3 model inference, hourly measurements and prediction sets using synthetic inputs on the public deployment. |
+| 0:40 | Fingerprint | Explain hospital distribution differences and the twenty sealed warnings. |
+| 1:05 | Autopsy | Demonstrate why overall coverage conceals reduced sepsis coverage. |
+| 1:35 | Digital Twin | Show controlled testing conditions and the effect of inadequate overlap. |
+| 2:05 | Passport | Compare corrective strategies and their limitations. |
+| 2:40 | PDF Export | Present the complete auditable AI Safety Passport. |
+
+## Testing
+
+The project includes tests covering model inference, statistical evaluation, privacy and API functionality.
+
+```bash
+python test_v3_adapter.py
+python test_conformal_v3.py
+python test_fingerprint_v3.py
+python test_evaluation_v3.py
+python test_autopsy_v3.py
+python test_twin_v3.py
+python test_repair_v3.py
 python -m backend.test_api
 ```
 
-Each prints `ALL PASSED`. `test_evaluation_v3.py` uses synthetic labels and never counts as a reveal.
+The complete research test suite requires the corresponding local datasets and saved evaluation artifacts.
 
-## Data and privacy
+The evaluation test uses synthetic labels and does not constitute a real outcome reveal.
 
-- `.gitignore` keeps `data/`, `*.psv`, `*PRIVATE*` and `*EVALUATION_ONLY*` out of Git. `results/` holds aggregates
-  only and contains no patient IDs.
-- Demo patients appear under anonymous keys (`A-01`, `B-01`). The browser never receives a label or a raw PhysioNet ID.
-- Hospital A and B are PhysioNet dataset sources (Beth Israel and Emory), not partners. No Pakistan-specific
-  validity is claimed.
+The original research API tests and public synthetic demonstration should be tested under their respective configurations.
 
-## Say these out loud
+## Data Privacy and Security
 
-- V3 is validated at ICU hour 6 only. V5 predicts a different target and is never compared or blended with V3.
-- Hospital A has 38 sepsis patients per held-out split, so A-side sepsis figures are coarse.
-- The Hospital A source test was examined in earlier model versions; it is not a fresh test.
-- Hour-6-positive Hospital A records are short (8 to 14 hours) because PhysioNet truncates sepsis stays, so a
-  judge could guess demo outcomes from record length.
-- The autopsy's "case mix alone" line was added after the first run showed the full split was not estimable. It
-  uses the same pre-registered gates. The case-mix reweighting is sensitive to the weight model.
-- The Mondrian repair passes the pre-registered rule, but its gain comes from small groups that always include sepsis.
-- Lab observation is a proxy for testing patterns, not evidence of clinician intent. The autopsy is attribution
-  under assumptions, not causal proof.
+- Raw patient records and private prediction files are excluded from public deployment.
+- Required trained model artifacts and aggregate reports are selectively included for deployment.
+- Original patient identifiers are not intentionally returned through public Patient endpoints.
+- Public demonstration scenarios contain synthetic measurements.
+- Synthetic predictions are not used as evidence of clinical performance.
+- Hospital B outcome reveal operations are protected in public deployment.
+- Research data and public demonstration functionality remain separate.
+- Git tracking should be audited independently because `.gitignore` does not remove previously tracked files.
 
-## Layout
+Hospital A and Hospital B refer to PhysioNet dataset sources, not institutional partnerships.
 
+No Pakistan-specific clinical validity is claimed.
+
+## Project Limitations
+
+- V3 evaluation is restricted to the ICU hour-6 landmark.
+- Prediction replay outside hour 6 is illustrative.
+- Conformal prediction sets are calibrated at hour 6 only.
+- Hospital A has a limited number of sepsis patients in each held-out split.
+- The source test was examined during earlier model development.
+- The Hospital A hour-6-positive records are generally short because of PhysioNet truncation practices.
+- Coverage decomposition depends on statistical overlap and modeling assumptions.
+- Laboratory observation patterns do not establish clinician intent.
+- Mondrian repair gains are influenced by small fallback groups.
+- Synthetic demonstrations do not establish clinical safety or real-world performance.
+- Further independent prospective validation is required before considering any clinical application.
+
+## Repository Structure
+
+```text
+Trustport-ai/
+|
+|-- backend/
+|   |-- app.py
+|   |-- demo_patients.py
+|   |-- test_api.py
+|
+|-- frontend/
+|   |-- index.html
+|   |-- app.js
+|   |-- app.css
+|   |-- tokens.css
+|
+|-- data/
+|   |-- model_runs/
+|   |-- processed_v3/
+|
+|-- results/
+|
+|-- v3_adapter.py
+|-- prepare_data_v3.py
+|-- train_sepsis_model_v3.py
+|-- conformal_v3.py
+|-- fingerprint_v3.py
+|-- evaluation_v3.py
+|-- autopsy_v3.py
+|-- twin_v3.py
+|-- repair_v3.py
+|-- passport_v3.py
+|-- requirements.txt
+|-- pyproject.toml
+|-- README.md
 ```
-backend/app.py        FastAPI: model, sets, fingerprint, reveal, autopsy, twin, repairs, passport; serves frontend/
-frontend/             plain HTML, CSS and JS (no build step)
-v3_adapter.py         frozen V3 inference using the training-time feature builder
-conformal_v3.py       split and class-conditional conformal sets
-fingerprint_v3.py     outcome-blinded comparison and warning ledger
-evaluation_v3.py      the only code that reads Hospital B labels; logged reveal
-autopsy_v3.py         coverage decomposition with overlap gates
-twin_v3.py            synthetic oracle twin
-repair_v3.py          repair comparison on a held-out B split
-passport_v3.py        AI Safety Passport, JSON and PDF
-results/              versioned aggregate outputs
-```
+
+The local research directory may contain additional datasets, scripts and private artifacts that are intentionally excluded from public deployment.
+
+## Conclusion
+
+TRUSTPORT AI demonstrates that healthcare AI safety requires more than predictive accuracy.
+
+By combining frozen model inference, uncertainty estimation, outcome-blinded hospital comparison, controlled evaluation, statistical investigation and transparent safety documentation, TRUSTPORT provides a structured framework for investigating cross-hospital model reliability.
+
+Its primary contribution is making model limitations visible rather than hiding them behind aggregate performance metrics.
+
+**Live Application:** [https://trustport-ai-psi.vercel.app/](https://trustport-ai-psi.vercel.app/)
+
+**Developed by the TRUSTPORT AI Team.**
+
+**Research use only. Not intended for clinical deployment.**
