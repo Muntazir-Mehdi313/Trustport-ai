@@ -526,20 +526,28 @@ async function mission() {
 
 // ================================================================ PATIENT
 let replayState = null;
+let patientRequest = 0;
+let patientObserver = null;
 
 async function patient(key, params) {
+  const request = ++patientRequest;
+  const active = () => request === patientRequest;
+  patientObserver?.disconnect();
   main.innerHTML = skeleton(['6rem', '5rem', '30rem']);
   let list;
-  try { list = await api('/api/patients'); } catch (e) { return errorView(e, () => patient(key, params)); }
+  try { list = await api('/api/patients'); } catch (e) { if (active()) return errorView(e, () => patient(key, params)); }
+  if (!active()) return;
   if (!list.length) { page(`<div class="note">${icon('info')}<p>No demo patients are available from the research server.</p></div>`); return; }
   if (!key) { location.replace(`#/patient/${list[0].key}`); return; }
   const meta = list.find((p) => p.key === key);
   if (!meta) { page(`<div class="note">${icon('info')}<p>There is no demo patient ${esc(key)}. <a href="#/patient/${esc(list[0].key)}">Open ${esc(list[0].key)} instead</a>.</p></div>`); return; }
   let rp, models;
   try { [rp, models] = await Promise.all([api(`/api/patients/${encodeURIComponent(key)}/replay`), api('/api/models')]); }
-  catch (e) { return errorView(e, () => patient(key, params)); }
+  catch (e) { if (active()) return errorView(e, () => patient(key, params)); }
+  if (!active()) return;
   const v3 = models.find((m) => m.model_id === 'v3');
   const hours = rp.hours;
+  if (!Array.isArray(hours) || !hours.length || !v3) return errorView(Object.assign(new Error('Incomplete patient replay or model metadata'), {status: 200}), () => patient(key, params));
   const want = Number(params.get('h'));
   const idx0 = Math.max(0, hours.findIndex((h) => h.landmark_hour === (Number.isFinite(want) && want ? want : rp.validated_landmark_hour)));
   replayState = { key, rp, idx: idx0, method: params.get('m') === 'standard' ? 'standard' : 'class_conditional', conf: v3.conformal };
@@ -549,18 +557,19 @@ async function patient(key, params) {
   const ctx = rp.context, L = rp.validated_landmark_hour;
   page(`
     ${pageHead({ title: 'Patient', lead: 'Follow one ICU stay hour by hour: the sepsis risk the model estimated, and which measurements it had to work with.', why: 'Seeing single patients makes clear what the model can and cannot know at each moment, and where its uncertainty lies.' })}
+    ${rp.synthetic ? `<div class="note" style="margin-bottom:16px"><strong>SYNTHETIC DEMONSTRATION — </strong>All patient measurements are invented; A and B are scenario groups, not real hospital records. Predictions use the frozen V3 model. No outcomes were generated; no clinical performance or coverage is established by these scenarios.</div>` : ''}
     <nav class="picker" aria-label="Choose a demo patient">
-      ${pickRow('A', 'Hospital A, held-out test patients', 'hospital')}
-      ${pickRow('B', 'Hospital B, outcomes hidden', 'lock')}
+      ${pickRow('A', rp.synthetic ? 'Synthetic group A' : 'Hospital A, held-out test patients', 'hospital')}
+      ${pickRow('B', rp.synthetic ? 'Synthetic group B' : 'Hospital B, outcomes hidden', 'lock')}
     </nav>
     <div class="card" style="margin-bottom:24px">
-      <div class="card__head" style="margin-bottom:12px"><div class="page-head__top"><h2>Patient ${esc(key)}</h2>${tag(rp.hospital.toLowerCase())}${tag('hidden')}</div></div>
+      <div class="card__head" style="margin-bottom:12px"><div class="page-head__top"><h2>Patient ${esc(key)}</h2>${rp.synthetic ? '<strong>SYNTHETIC</strong>' : tag(rp.hospital.toLowerCase()) + tag('hidden')}</div></div>
       <dl class="facts">
         <div><dt>Age</dt><dd>${ctx.age == null ? 'not recorded' : `${Math.floor(ctx.age)} years`}</dd></div>
         <div><dt>Sex</dt><dd>${ctx.gender == null ? 'not recorded' : ctx.gender === 1 ? 'Male' : 'Female'}</dd></div>
         <div><dt>ICU record</dt><dd>${hours.length} hours</dd></div>
         <div><dt>Model</dt><dd>V3 baseline, frozen</dd></div>
-        <div><dt>Validated at</dt><dd>ICU hour ${L} only</dd></div>
+        <div><dt>Model calibration landmark</dt><dd>ICU hour ${L} only</dd></div>
       </dl>
     </div>
     <div class="grid-main">
@@ -568,7 +577,7 @@ async function patient(key, params) {
         <div class="card__head"><h2 id="replay-h">Risk and measurements over the ICU stay</h2></div>
         <ul class="legend" style="margin-bottom:12px">
           <li><span class="sw sw--risk"></span>Estimated sepsis risk</li>
-          <li><span class="sw sw--valid"></span>Validated hour (${L})</li>
+          <li><span class="sw sw--valid"></span>Evaluation landmark (${L})</li>
           <li><span class="sw sw--sel"></span>Selected hour</li>
           <li><span class="sw sw--on"></span>Measured that hour</li>
         </ul>
@@ -586,52 +595,54 @@ async function patient(key, params) {
       ['Predicts', esc(rp.target_definition)], ['Model', 'V3, frozen; no retraining or tuning in this platform'],
       ['Validated hour', `ICU hour ${L}; other hours are replay only and carry no validated metrics`],
       ['Prediction sets', `Split conformal, alpha 0.10, calibrated on ${int(v3.conformal?.calibration?.n)} other Hospital A patients at hour ${L}`],
-      ['Patient source', esc(meta.source)], ['Outcome', 'Never sent to this page']]), `patient_${key}_replay`, rp)}</div>
+      ['Patient source', esc(meta.source)], ['Outcome', rp.synthetic ? 'Not generated; synthetic scenario only' : 'Never sent to this page']]), `patient_${key}_replay`, rp)}</div>
     ${nextUp('#/fingerprint', 'Fingerprint', 'Now compare the two hospitals as a whole, before anyone sees Hospital B outcomes.')}`);
   document.getElementById('hour').addEventListener('input', (e) => setHour(Number(e.target.value)));
   document.getElementById('prev').addEventListener('click', () => setHour(replayState.idx - 1));
   document.getElementById('next').addEventListener('click', () => setHour(replayState.idx + 1));
-  new ResizeObserver(() => requestAnimationFrame(drawChart)).observe(document.getElementById('chart'));
+  patientObserver = new ResizeObserver(() => requestAnimationFrame(() => { if (active()) drawChart(); }));
+  patientObserver.observe(document.getElementById('chart'));
   setHour(idx0);
 }
 
 function setHour(i) {
   const s = replayState;
+  if (!s || !document.getElementById('hour')) return;
   s.idx = Math.min(Math.max(i, 0), s.rp.hours.length - 1);
   document.getElementById('hour').value = s.idx;
   const x = s.rp.hours[s.idx];
-  document.getElementById('hour-label').innerHTML = `<strong>Selected: ICU hour ${x.landmark_hour}</strong> of ${s.rp.hours.length}${x.validated_landmark ? ' (the validated hour)' : ''}`;
+  document.getElementById('hour-label').innerHTML = `<strong>Selected: ICU hour ${x.landmark_hour}</strong> of ${s.rp.hours.length}${x.validated_landmark ? ' (evaluation landmark)' : ''}`;
   history.replaceState(null, '', `#/patient/${s.key}?h=${x.landmark_hour}&m=${s.method}`);
   drawChart();
   drawSide();
 }
 
 const SET_MEANING = {
-  '{Both}': 'The model cannot rule out either outcome for this patient at 90% confidence. This is an honest "uncertain", not a diagnosis.',
-  '{Sepsis}': 'Only sepsis remains plausible at 90% confidence. This flags a higher-risk pattern; it is not a diagnosis.',
-  '{No Sepsis}': 'Only "no sepsis" remains plausible at 90% confidence. This does not rule sepsis out clinically.',
-  '{}': 'Neither outcome passes its threshold. The standard method produces this for some high scores, which is why it fails for a rare outcome like sepsis.',
+  '{Both}': 'Both labels pass the calibrated inclusion thresholds. The set is uncertain; it is not a diagnosis.',
+  '{Sepsis}': 'Only the sepsis label passes the inclusion thresholds. This is not a diagnosis or a patient-specific confidence guarantee.',
+  '{No Sepsis}': 'Only the no-sepsis label passes the inclusion thresholds. This does not rule sepsis out clinically.',
+  '{}': 'Neither label passes its threshold. An empty set is not a clinical conclusion.',
 };
 
 function drawSide() {
   const s = replayState, x = s.rp.hours[s.idx], L = s.rp.validated_landmark_hour, sets = x.prediction_sets;
   let setHtml;
-  if (sets) {
+  if (sets?.[s.method]) {
     const r = sets[s.method];
     setHtml = `<div class="setbox"><div class="setbox__labels">${r.labels.length ? r.labels.map((l) => `<span${l === 'Sepsis' ? ' class="is-sepsis"' : ''}>${esc(l)}</span>`).join('') : '<span>Empty set</span>'}</div>
       <p class="small">${esc(SET_MEANING[r.state])}</p></div>
-      <p class="small muted">Over many Hospital A patients, sets like this contain the true outcome about 90% of the time. That is an average, not a promise about this patient.</p>`;
+      <p class="small muted">The nominal coverage target is 90% on the calibration population under the method’s assumptions. Measured coverage can differ; this is not a guarantee for an individual or a synthetic scenario.</p>`;
   } else {
-    setHtml = `<div class="setbox"><p class="small">Prediction sets are only calibrated at ICU hour ${L}, so none is shown at hour ${x.landmark_hour}.</p>
-      <p><button type="button" class="btn btn--primary" id="go-landmark">Go to hour ${L}</button></p></div>`;
+    setHtml = `<div class="setbox"><p class="small">${x.landmark_hour === L ? "No calibrated set is available for this method." : `Prediction sets are only calibrated at ICU hour ${L}, so none is shown at hour ${x.landmark_hour}.`}</p>
+      ${x.landmark_hour !== L ? `<p><button type="button" class="btn btn--primary" id="go-landmark">Go to hour ${L}</button></p>` : ""}</div>`;
   }
   const names = Object.keys(SIGNALS), seen = names.filter((n) => x.observed_now[n]);
   document.getElementById('side').innerHTML = `
     <section class="card" aria-labelledby="at-h">
-      <div class="card__head"><h2 id="at-h">At ICU hour ${x.landmark_hour}</h2>${x.validated_landmark ? tag('caution', 'Validated hour') : tag('', 'Replay only')}</div>
+      <div class="card__head"><h2 id="at-h">At ICU hour ${x.landmark_hour}</h2>${x.validated_landmark ? tag('caution', 'Evaluation landmark') : tag('', 'Replay only')}</div>
       <span class="kpi__label">Estimated sepsis risk</span>
       <p class="risk">${pct(x.risk_calibrated, 2)}</p>
-      <p class="small muted" style="margin-top:6px">The model's calibrated probability, using only data recorded up to this hour.</p>
+      <p class="small muted" style="margin-top:6px">The model's calibrated output using only inputs available up to this hour. ${s.rp.synthetic ? 'Synthetic input; not a clinical risk estimate.' : 'Research only.'}</p>
       ${techEvidence(kv([['Uncalibrated score', x.risk_raw.toFixed(3)], ['Calibration', 'Platt (logistic) on a separate Hospital A split'], ['ICU hour', String(x.landmark_hour)]]), `patient_${s.key}_hour_${x.landmark_hour}`, x)}
     </section>
     <section class="card" aria-labelledby="set-h">
@@ -647,7 +658,7 @@ function drawSide() {
       <div class="card__head"><h2 id="obs-h">Measured this hour</h2><span class="small muted">${seen.length} of ${names.length} signals</span></div>
       ${seen.length ? `<dl class="values">${seen.map((n) => `<dt>${esc(SIGNALS[n][0])}</dt><dd>${fmtVal(x.values[n])}${SIGNALS[n][1] ? `&nbsp;<span class="muted">${esc(SIGNALS[n][1])}</span>` : ''}</dd>`).join('')}</dl>`
         : '<p class="small muted">Nothing was recorded this hour. The model carries forward the last known values.</p>'}
-      <p class="small muted" style="margin-top:12px">Which tests were done reflects testing patterns, not why a clinician ordered them.</p>
+      <p class="small muted" style="margin-top:12px">${s.rp.synthetic ? "These measurement schedules are invented for demonstration." : "Which tests were done reflects testing patterns, not why a clinician ordered them."}</p>
     </section>
     <div class="note">${icon('info')}<div class="stack stack--s" style="flex:1"><p><strong>Explanation not available.</strong> No validated explanation method has been run for this model.</p>
       ${evidence('Why no explanation is shown', '<p>Methods that attribute a prediction to individual measurements have not been validated for this model and setting. An unvalidated explanation could mislead, so none is shown and none is generated.</p>')}</div></div>`;
@@ -674,12 +685,12 @@ function drawChart() {
   const H = mTop + (VITALS.length + labs.length) * rowH + groupGap + 4;
   const bw = (W - Lm - R) / n, cx = (i) => Lm + bw * (i + 0.5);
   const maxR = Math.max(...hrs.map((h) => h.risk_calibrated)) * 1.15, step = niceStep(maxR);
-  const yMax = Math.ceil(maxR / step) * step, cy = (v) => top + chartH - (v / yMax) * chartH;
+  const yMax = Math.max(step, Math.min(1, Math.ceil(maxR / step) * step)), cy = (v) => top + chartH - (v / yMax) * chartH;
   const out = [];
   const li = hrs.findIndex((h) => h.validated_landmark);
   if (li >= 0) out.push(`<rect class="c-valid" x="${Lm + bw * li}" y="${top - 16}" width="${bw}" height="${H - top + 12}"/>`,
     `<line class="c-valid-line" x1="${cx(li)}" x2="${cx(li)}" y1="${top - 16}" y2="${H - 4}"/>`,
-    `<text class="c-valid-label" x="${cx(li) + (li > n * 0.7 ? -8 : 8)}" y="${top - 4}" text-anchor="${li > n * 0.7 ? 'end' : 'start'}">Validated hour ${hrs[li].landmark_hour}</text>`);
+    `<text class="c-valid-label" x="${cx(li) + (li > n * 0.7 ? -8 : 8)}" y="${top - 4}" text-anchor="${li > n * 0.7 ? 'end' : 'start'}">Evaluation hour ${hrs[li].landmark_hour}</text>`);
   for (let v = 0; v <= yMax + 1e-9; v += step) {
     out.push(`<line class="c-grid" x1="${Lm}" x2="${W - R}" y1="${cy(v)}" y2="${cy(v)}"/>`,
       `<text x="${Lm - 8}" y="${cy(v) + 4}" text-anchor="end">${(v * 100).toFixed(step < 0.01 ? 2 : 1)}%</text>`);
@@ -1193,6 +1204,7 @@ async function pending(name) {
 
 // ================================================================ router
 function route() {
+  ++patientRequest; patientObserver?.disconnect(); replayState = null;
   cache.clear(); charts.clear(); downloads.clear();  // each screen loads fresh state, so a reveal elsewhere shows up without a reload
   const [path, query = ''] = location.hash.replace(/^#/, '').split('?');
   const parts = path.split('/').filter(Boolean);
