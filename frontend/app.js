@@ -556,13 +556,16 @@ async function patient(key, params) {
       ${list.filter((p) => p.hospital === hosp).map((p) => `<a class="pick pick--${hosp.toLowerCase()}" href="#/patient/${esc(p.key)}"${p.key === key ? ' aria-current="page"' : ''}>${esc(p.key)}</a>`).join('')}</div>`;
   const ctx = rp.context, L = rp.validated_landmark_hour;
   page(`
-    ${pageHead({ title: 'Patient', lead: 'Follow one ICU stay hour by hour: the sepsis risk the model estimated, and which measurements it had to work with.', why: 'Seeing single patients makes clear what the model can and cannot know at each moment, and where its uncertainty lies.' })}
-    ${rp.synthetic ? `<div class="note" style="margin-bottom:16px"><strong>SYNTHETIC DEMONSTRATION — </strong>All patient measurements are invented; A and B are scenario groups, not real hospital records. Predictions use the frozen V3 model. No outcomes were generated; no clinical performance or coverage is established by these scenarios.</div>` : ''}
+    ${pageHead({
+      title: 'Patient',
+      lead: 'Follow one ICU stay hour by hour: the sepsis risk the model estimated, and which measurements it had to work with.',
+      why: 'Explore how the frozen V3 model responds to patient measurements and uncertainty at each moment.'
+    })}
     <nav class="picker" aria-label="Choose a demo patient">
-      ${pickRow('A', rp.synthetic ? 'Synthetic group A' : 'Hospital A, held-out test patients', 'hospital')}
-      ${pickRow('B', rp.synthetic ? 'Synthetic group B' : 'Hospital B, outcomes hidden', 'lock')}
+      ${pickRow('A', rp.synthetic ? 'Demo Group A' : 'Hospital A, held-out test patients', 'hospital')}
+      ${pickRow('B', rp.synthetic ? 'Demo Group B' : 'Hospital B, outcomes hidden', 'lock')}
     </nav>
-    <div class="card" style="margin-bottom:24px">
+      <div class="card" style="margin-bottom:24px">
       <div class="card__head" style="margin-bottom:12px"><div class="page-head__top"><h2>Patient ${esc(key)}</h2>${rp.synthetic ? '<strong>SYNTHETIC</strong>' : tag(rp.hospital.toLowerCase()) + tag('hidden')}</div></div>
       <dl class="facts">
         <div><dt>Age</dt><dd>${ctx.age == null ? 'not recorded' : `${Math.floor(ctx.age)} years`}</dd></div>

@@ -157,8 +157,17 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm);
 .chart text { font-family: var(--font-body); font-size: 11px; fill: var(--color-muted); }
 .c-grid { stroke: var(--color-rule); stroke-width: 1; }
 .c-axis { stroke: var(--color-rule-2); }
-.c-risk { fill: none; stroke: var(--hc); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.c-area { fill: color-mix(in oklab, var(--hc) 14%, transparent); }
+.c-risk {
+  fill: none;
+  stroke: #5EEAD4;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.c-area {
+  fill: rgba(94, 234, 212, 0.12);
+}
 .c-valid { fill: var(--color-caution-soft); }
 .c-valid-line { stroke: var(--color-caution); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .chart text.c-valid-label { fill: var(--color-caution-ink); font-weight: 600; }
@@ -166,7 +175,10 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm);
 .chart text.c-cursor-label { fill: var(--color-ink); font-weight: 600; }
 .c-dot { fill: var(--color-bg); stroke: var(--color-ink); stroke-width: 2.5; }
 .c-cell { fill: var(--color-surface-2); }
-.c-cell--on { fill: color-mix(in oklab, var(--hc) 72%, transparent); }
+.c-cell--on {
+  fill: #5EEAD4;
+  opacity: 0.85;
+}
 .chart text.c-group { fill: var(--color-ink); font-weight: 600; font-size: 12px; }
 .chart text.c-row { fill: var(--color-ink-2); }
 .c-hit { fill: transparent; cursor: pointer; }
